@@ -662,7 +662,7 @@ const RULES = {
   semana: { cardio:3, fuerza:3 },
   sueno: { normal:7, minimo:6 } // horas dormidas: 2 pts desde 7 h, 1 pt de 6 a 7 h (Guía Pato 2.0)
 };
-const CMAX = { dormir:2, despertar:2, sueno:2, mov:2, pasos:1, kcal:2, prot:2, supl:2, skin:1 };
+const CMAX = { dormir:2, despertar:2, sueno:2, mov:2, pasos:1, kcal:2, prot:2, supl:2 };  // 30 nov: se quitó Skin care (ya no cuenta ni sale)
 const CATS = Object.keys(CMAX);
 const MAX = CATS.reduce((a,c)=>a+CMAX[c],0);
 
@@ -1300,9 +1300,7 @@ function renderRows(){
     { k:"comida", t:"Comida", c:"--c-food", parts:[part("kcal",2), part("prot",2)],
       sub: e.foods.length ? fmtNum(e.kcal)+" kcal · "+fmtNum(e.prot)+" g proteína" : null, todo:"Mándale foto a Claude o agrega a mano" },
     { k:"supl", t:"Suplementos", c:"--c-supp", parts:[part("supl",2)],
-      sub: r.suplSet ? (r.supl && r.supl.length ? r.supl.join(", ") : "Ninguno") : null, todo:"2 de 4: 1 pt · los 4: 2 pts" },
-    { k:"skin", t:"Skin care", c:"--c-skin", parts:[part("skin",1)], toggle:true,
-      sub: r.skin ? "Hecho · toca para quitarlo" : null, todo:"Tócalo cuando lo hagas" }
+      sub: r.suplSet ? (r.supl && r.supl.length ? r.supl.join(", ") : "Ninguno") : null, todo:"2 de 4: 1 pt · los 4: 2 pts" }
   ];
   $("rows").innerHTML = rows.map(x=>{
     const got = x.parts.reduce((a,p)=>a+p.got,0), max = x.parts.reduce((a,p)=>a+p.max,0);
