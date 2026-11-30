@@ -3348,9 +3348,16 @@ $("vigNotif").onclick = notifActivar;
 function notifRevisar(){ if (pushPosible() && Notification.permission === "granted") notifSuscribir().catch(() => {}); }   // mantiene al server con la suscripción vigente
 async function api(c, tool, input){
   const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify({ k:c.k, tool, input }) });
-  const j = await r.json(); if (j.error) throw new Error(j.error); return j.result;
+  const j = await r.json();
+  if (j.error === "Clave incorrecta" && !api.avisado){   // clave mal pegada (p. ej. al instalar en el iPad): se borra y se vuelve a pedir
+    api.avisado = true;
+    try{ localStorage.removeItem(LS); }catch(e){}
+    alert("La clave no es correcta. Vuelve a pegar el link que copiaste en el iPhone (Colores › Copiar link para otro equipo).");
+    location.reload();
+  }
+  if (j.error) throw new Error(j.error); return j.result;
 }
-const leer = (c, sheet, range) => api(c, "get_values", { spreadsheetId:sheet, range }).then(r => r.values || []);
+const leer =(c, sheet, range) => api(c, "get_values", { spreadsheetId:sheet, range }).then(r => r.values || []);
 const num = v => typeof v === "number" ? v : parseFloat(String(v||"").replace(/[^0-9.\-]/g, ""));
 const fecha = v => String(v||"").replace(/^'/, "").slice(0, 10);
 const pesos = n => "$" + Math.round(n).toLocaleString("es-MX");
@@ -3936,7 +3943,7 @@ const c = cfg();
 if (!c){
   $("conectar").hidden = false;
   $("conectar").onclick = () => {
-    const s = (prompt("Pega tu link de configuración o tu clave") || "").trim();
+    const s = (prompt("Pega tu link de configuración o tu clave") || "").trim().replace(/^["'«]+|["'»]+$/g, "");
     if (!s) return;
     let k = s; // vale el link completo (?u=...&k=...) o solo la clave
     try{ k = new URL(s).searchParams.get("k") || s; }catch(e){}
