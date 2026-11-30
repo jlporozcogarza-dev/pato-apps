@@ -42,7 +42,7 @@ Cada uno lleva quién lo destraba y una estimación de tiempo (sale del promedio
 | P8 | Impresora 3D fuera del cuarto: arrancar impresiones desde el app, cámara que la vigile y la IA avise o pause si sale mal (19 nov) | Modelo de impresora y dónde queda respecto al server | — |
 | P9 | Persiana motorizada (domingo 22 nov): plan en PDF mandado por WhatsApp. Claude debe diseñar placa motor + soporte + tapones (STL), programa del ESP32 (GPIO 25 STEP, 26 DIR, 27 EN, 32/33 finales) y botón Persiana en JLP | Ancho de la ventana y si se atornilla a techo o pared | 60 min |
 | P10 | Cyberdeck propio para las vacaciones de invierno: Raspberry Pi 5 + pantalla 7" + batería USB-C + caja impresa en 3D; radio con RTL-SDR y ESP32 (CC1101 + IR). Ya se vio uConsole como alternativa armada | Que llegue invierno; luego armar lista con links y precios | — |
-| P11 | Báscula Withings: alta de la app de desarrollador y autorizar una vez (C10, paso 4). Claude hace lo demás en el Chrome de Pato | Su login de Withings en ese Chrome; si sale código o captcha, solo ese paso | 3 min |
+| P11 | **HECHA 24 nov.** Báscula Withings: alta de la app de desarrollador y autorizar una vez (C10, paso 4). Claude hace lo demás en el Chrome de Pato | Su login de Withings en ese Chrome; si sale código o captcha, solo ese paso | 3 min |
 
 ### Probar en el iPhone (hecho, pero Pato no lo ha confirmado)
 - Comida por texto y por foto (Fede calcula y guarda).
@@ -66,7 +66,9 @@ Cada uno lleva quién lo destraba y una estimación de tiempo (sale del promedio
 | C7 | Fede rápido para cosas fáciles: cerebro rápido (Haiku por API o modelo local) además del Sonnet con manos. Medido 19 nov: cerebro 1.5–5.5 s, ElevenLabs flash 0.3 s, v3 2.7 s por frase | 30 min (espera decisión de Pato) |
 | C8 | **HECHA 19 nov (commit 1c45294):** Condotec › Edificio: al tocar un depa se abre su ficha con inquilino y responsable de pago (tocar el nombre abre su WhatsApp; si no hay teléfono, dice «Faltante»), renta, día de pago, entrada, salida, meses pagados, meses que faltan y la lista de pendientes de ese depa (19 nov) | 25 min |
 | C9 | **HECHA 23 nov:** Debajo de la gráfica «Déficit de calorías · Últimos 7 días» de Inicio: total de déficit por semana y por mes, en verde si hubo déficit y rojo si comió de más, con kilos aprox (kcal / 7700). Sirve para ver cuánto acumuló y cuánto peso ha bajado | 25 min |
-| C10 | Báscula Withings (Body Smart): cada mañana que se pese, sus datos se anotan solos en la pestaña «Bascula» de la hoja del tracker y salen en una tarjeta «Báscula» en Inicio de JLP, sin que Pato avise (24 nov) | 45 min |
+| C10 | **HECHA 24 nov (65a129c):** server `~/apps/pato-withings` (cron de pato cada 10 min) → pestaña «Bascula» → tarjeta en Inicio. Requiere Withings+ (Pato la pagó). App de dev «JLPOG Bascula», callback `http://localhost:8791/` (solo para reautorizar desde la laptop). Báscula Withings (Body Smart): cada mañana que se pese, sus datos se anotan solos en la pestaña «Bascula» de la hoja del tracker y salen en una tarjeta «Báscula» en Inicio de JLP, sin que Pato avise (24 nov) | 45 min |
+| C11 | **HECHA 30 nov (4707368), dentro de la Grabadora (C12):** preguntas de Obsidian salen en Grabadora › «Preguntas de Claude»; tocar una y grabar la respuesta. Texto original: **Pedido 30 nov: preguntas y notas de voz.** Las preguntas de `Preguntas abiertas.md` (Obsidian) salen en Pendientes › «Preguntas de Claude». Pato contesta con nota de voz (1 toque para grabar, 1 para mandar) o manda una nota libre sobre cómo trabaja. El sistema la baja, transcribe y la aplica sola: datos de vida → wiki; cómo trabajar → memoria y agentes. La pregunta se marca resuelta y sale de la lista. No WhatsApp | 45 min |
+| C12 | **HECHA 30 nov (4707368):** pestaña «Grabar» propia. App sube tramos de 15 s (`grab_*` en puente.py, tablas puente.grabaciones y grab_tramos); `fede/grabadora.pyw` (arranca con Windows, acceso «Pato grabadora JLP») transcribe con Whisper large-v3-turbo GPU (~1 s por tramo), al terminar `claude -p` arma diálogo por persona (inferido por contenido, sin separar voces), resumen, tareas a Tareas (id grab-<id>-<i>) y bibliotecario actualiza el wiki; raw en cerebro/raw/juntas. Pendiente: separar voces de verdad (pyannote o API). Texto original: **Pedido 30 nov: Grabadora de juntas y pláticas.** Botón de micrófono en el app: 1 toque para grabar y 1 para parar (juntas de 30–90 min). Campos opcionales «Con quién» (sugeridos del wiki) y «Descripción». Guarda la transcripción RAW y un resumen con 4 partes: lo que me pidieron a mí, lo que harán los demás, lo que va a pasar y resumen general. Lo que me pidieron se crea como tarea en Pendientes y se actualiza la base de Obsidian. En la app: lista de grabaciones, ver transcripción y quitar una tarea mal creada. Comparte el pipeline de audio de C11, así que va después de C11. El audio se borra al transcribir | 90 min |
 
 #### C6 — Cam en vivo
 - **Pasos:**
@@ -129,12 +131,56 @@ Hoy la tarjeta «Déficit de calorías · Últimos 7 días» solo muestra 7 día
   - Son datos de salud: no ponerlos en logs ni en `fede_orden`.
   - Si Withings falla, la tarjeta dice «—» y no tumba Inicio.
 
+#### C11 — Preguntas de Claude y notas de voz (propuesta; el arquitecto la valida)
+Pedido de Pato del 30 nov, textual: «que las preguntas sean por el app de JLPOG, dentro de Pendientes quiero que pueda subir voice note de voz diciendote las dudas que tienes para ir mejorando continuamente la memoria y temas de cómo trabajo yo». Aclaración: «cuando tenga ratos libres te mando el VN y de ahí tú lo bajas y la info ya la tienes tú toda para actualizarla». Hoy hay 44 preguntas por confirmar en `C:\Users\jlpor\CLAUDE\gemelo-digital\cerebro\wiki\conceptos\Preguntas abiertas.md`. Ya no se mandan por WhatsApp (se cancela `gemelo-digital\automatizacion\preguntas-domingo.ps1`; su estado está en `cerebro\estado\preguntas-enviadas.md`).
+
+- **Pasos:**
+  1. **Preguntas a la hoja (server):** `../servidor-casa/puente/puente.py`, mapeo de pestañas (línea 23): pestaña nueva «Preguntas». Un script nuevo `../servidor-casa/puente/preguntas.py` lee `Preguntas abiertas.md` del repo del cerebro (en el server, ya sincronizado por git) y deja una fila por pregunta: id estable, pregunta, prioridad, estado (abierta / resuelta), fecha. Corre en la ingesta de 05:00 y 17:00 y al sincronizar. No borra filas por índice.
+  2. **Pestaña Notas (hoja):** pestaña nueva con una fila por nota: id, tipo (respuesta o libre), id de pregunta (si es respuesta), id de archivo en Drive, fecha, estado (pendiente, procesada, error) y resumen corto. Herramientas nuevas en `puente.py`: `preguntas` (lista las abiertas), `nota_subir` (recibe audio en base64, máx. 2 min, guarda en Drive y crea la fila) y `nota_marcar` (cambia el estado).
+  3. **`bridge.gs` (Apps Script):** acción nueva `subirAudio` que guarda el archivo en la carpeta de Drive «JLP Notas de voz» y devuelve su id; acción `bajarAudio` para que la laptop lo descargue. Cambia solo funciones nuevas, sin tocar `eventos` ni `tareasCal`. Publicar versión nueva. `bridge.gs` local no tiene la clave real.
+  4. **`index.html`:** sección «Preguntas de Claude» arriba en Pendientes, con una tarjeta por pregunta. Botón de micrófono con `MediaRecorder` (mp4 en iPhone; `MediaRecorder.isTypeSupported` elige el formato). Al soltar, sube con `servidor.llamar("nota_subir", …)`. Botón «Nota libre» para grabar sin pregunta. Al contestar, la pregunta sale de la lista hasta que el worker la marque resuelta.
+  5. **Worker en la laptop (BONBOLBI, Tarea programada cada 5 min), en `C:\Users\jlpor\CLAUDE\fede\` o `gemelo-digital\automatizacion\`:** busca notas pendientes (`servidor.llamar`), baja el audio (`bajarAudio`), transcribe con Whisper (como `ver_reel.py`), guarda la transcripción en el cerebro y corre `claude -p` con dos roles: `bibliotecario` para datos de la vida de Pato (wiki) y `analizador` para cómo trabaja (memoria en `C:\Users\jlpor\.claude\projects\C--Users-jlpor-Documents\memory\` y agentes). Luego marca la pregunta resuelta en `Preguntas abiertas.md` y en la hoja, y la nota como procesada. Si falla, la nota queda en error y se reintenta.
+- **Probar:**
+  - `servidor.llamar("preguntas", {})` trae las 44 abiertas.
+  - En el navegador: Pendientes muestra «Preguntas de Claude»; graba una nota de prueba corta y revisa que aparezca una fila pendiente en la pestaña Notas.
+  - Corre el worker a mano: la nota pasa a procesada, aparece la transcripción en el cerebro, la pregunta sale de la lista y el cambio llega a memoria o wiki.
+  - En el iPhone: cerrar JLP por completo, volver a abrirlo, grabar y mandar en 2 toques. Pato debe ver «Enviada» y luego la pregunta desaparecer.
+- **Cuidado:**
+  - Son datos personales: no poner la transcripción ni el audio en logs ni en `fede_orden`.
+  - El audio va en Drive: que Pato apruebe los permisos de Drive y decida si se borra después de transcribir.
+  - El worker corre en la laptop; si está apagada, las notas esperan en la cola (no se pierden).
+  - Apps Script tiene límite de tamaño por llamada: por eso el máximo es 2 min.
+  - Los cambios a la memoria del agente y al wiki se hacen con revisión, no a ciegas: el worker escribe un resumen de lo que cambió en la fila de la nota.
+  - No se manda ningún WhatsApp.
+
+#### C12 — Grabadora de juntas y pláticas (pedido 30 nov)
+Comparte con C11 el pipeline de audio → transcripción (Whisper) → Claude. Hacer después de C11 y reutilizar su subida de audio, su worker y su límite por llamada. Lo que sí es nuevo: la grabación larga, el resumen en 4 partes y las tareas.
+- **Pasos:**
+  1. `index.html`: botón de micrófono fijo (pestaña propia «Grabadora» o botón junto al anillo de Fede). Base: el `MediaRecorder` que ya existe en la línea ~2723 (Fede). Graba en tramos de unos 5 min, cada tramo se sube y se libera de memoria. Antes de grabar, campos opcionales «Con quién» (sugiere nombres de `gemelo-digital\cerebro\wiki\personas\` vía `index.md`) y «Descripción». Aviso: «no bloquees la pantalla».
+  2. `../servidor-casa/puente/puente.py`, mapeo de pestañas (línea 23): pestaña nueva «Grabadora», una fila por grabación (id, fecha, con quién, descripción, estado pendiente/transcrita/lista/error, resumen corto). Herramientas: `grabar_subir` (tramos en base64, mismo tope que `nota_subir`), `grabaciones` (lista), `grabacion_ver` (transcripción y resumen) y `grabacion_estado` (cambia el estado por id, p. ej. «Quitada»). No borrar filas por índice. Súbelo con `bash subir_puente.sh`.
+  3. Worker en la laptop (el de C11, en `gemelo-digital\automatizacion\` o `fede\`): une los tramos, transcribe con Whisper, guarda el RAW en `gemelo-digital\cerebro\raw\juntas\AAAA-MM-DD <titulo>.md` y corre `claude -p` con `bibliotecario` para sacar las 4 partes en JSON. Luego escribe el resumen en la fila de la hoja, pasa personas, proyecto y decisiones a `wiki\`, y borra el audio. Marca la grabación como «lista» para no crear tareas dos veces.
+  4. Tareas: lo que le pidieron a JLP se agrega a la pestaña «Tareas» del Tracker con las columnas de hoy (A ID, B Tarea, C Detalle, D Nivel 1–5, E Tiempo, F Orden, G Estado, H Hecha, I Agregada) y col J Fecha si se dijo. Nivel y Tiempo los pone el agente como hace Fede (hoy no encontré en `fede\` una función que cree tareas; revisar antes de escribir). ID nuevo, sin reusar.
+  5. `index.html`: lista de grabaciones (fecha, con quién, resumen corto). Tocar una abre su ficha con: transcripción RAW colapsada; resumen general; «Lo que me pidieron a mí»; «Lo que harán los demás»; «Lo que va a pasar». Cada tarea creada tiene botón «Quitar», que cambia su estado a «Quitada» por id.
+- **Probar:**
+  - Grabar 1 min de prueba y decir «Pato, mándame el reporte el viernes»: debe salir una fila «pendiente», luego «lista» con las 4 partes y una tarea con fecha del viernes en Pendientes.
+  - `servidor.llamar("grabaciones", {})` debe traer la lista.
+  - Quitar la tarea desde la ficha: desaparece de Pendientes en menos de 1 min.
+  - iPhone: cerrar JLP por completo, volver a abrirlo, grabar 2 min, parar y ver la ficha.
+- **Cuidado:**
+  - Juntas y pláticas de terceros: transcripción y audio nunca en logs ni en `fede_orden`. El audio se borra al transcribir; solo queda texto.
+  - En iPhone (PWA), la grabación puede cortarse si se bloquea la pantalla o la app sale a segundo plano. Por eso los tramos se suben cada 5 min: lo ya grabado no se pierde.
+  - Una grabación de 90 min puede tardar varios minutos en Whisper. Se procesa en cola, no bloquea la laptop.
+  - `raw\` de la bóveda es solo lectura según su CLAUDE.md. La transcripción nueva en `raw\juntas\` se crea (no se edita nada existente); confirmar con `bibliotecario`.
+  - La hoja Tareas es de JLP; no borrar filas, solo cambiar estado por id.
+  - Si la laptop está apagada, las grabaciones esperan en la cola.
+  - No se manda ningún WhatsApp.
+
 ## Plan (orden propuesto)
 
 1. **Hoy, rápido y de alto riesgo:** P1 (Cloudflare). Si se cae el dominio, se cae todo el app.
 2. **Respuestas de Pato que destraban trabajo corto:** P3, P2, P4 y P11 (login de Withings). Juntas son unos 15 min míos.
 3. **Ronda de pruebas en el iPhone.** Pato abre el app y manda capturas de lo que se vea mal. Eso va antes de agregar cosas nuevas.
-4. **Para Claude, de más útil a menos:** C1 → C8 → C9 → C10 → C2 → C3 → C4 → C5.
+4. **Para Claude, de más útil a menos:** C1 → C8 → C9 → C10 → C2 → C3 → C4 → C5 → C11 (preguntas y notas de voz; 45 min, toca server, Apps Script y laptop) → C12 (grabadora de juntas; 90 min, comparte el pipeline de C11, así que después de él).
 5. **Cuando Pato pueda:** P6 y P7.
 
 ## Tiempos (medidos con `tools/tiempos.py`)
