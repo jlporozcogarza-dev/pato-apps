@@ -784,6 +784,50 @@ input[type=checkbox]{accent-color:var(--c10)}
   transition:left .25s linear,top .25s linear,width .25s linear,height .25s linear,opacity .3s}
 .cam-caja.sale{opacity:0}
 /* Vigilancia */
+/* ---------- Grabadora ---------- */
+.gb-form{border-radius:24px;padding:14px;margin-top:14px;display:grid;gap:10px}
+.gb-form input,.gb-form textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:var(--fg);font:400 16px var(--sans);outline:none;resize:vertical}
+.gb-form textarea{min-height:64px}
+.gb-form input:focus,.gb-form textarea:focus{border-color:color-mix(in srgb,var(--c10) 60%,transparent)}
+.gb-form label{font-size:12.5px;color:var(--muted);margin:0 0 -4px 4px}
+.gb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gb-chips button{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--fg);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
+.gb-chips button[aria-pressed=true]{background:var(--c10);color:#111;border-color:transparent}
+.gb-preg{font-size:13px;color:var(--fg);background:color-mix(in srgb,var(--c10) 14%,transparent);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start}
+#v-grabar [hidden]{display:none!important}
+.gb-preg button{margin-left:auto;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}
+.gb-boton-caja{display:grid;justify-items:center;gap:8px;margin:22px 0 8px}
+.gb-boton{width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:transparent;display:grid;place-items:center;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.gb-boton i{width:62px;height:62px;border-radius:50%;background:#ff3b30;transition:all .25s;box-shadow:0 0 calc(var(--nv,0)*40px) rgba(255,59,48,.9)}
+.gb-boton.on i{width:34px;height:34px;border-radius:8px}
+.gb-reloj{font:600 30px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.gb-estado{font-size:13px;color:var(--muted);text-align:center;min-height:18px;padding:0 12px}
+.gb-vivo{border-radius:22px;padding:14px;margin-top:12px;max-height:46vh;overflow:auto;font-size:15px;line-height:1.5}
+.gb-vivo p{margin:0 0 8px}
+.gb-vivo .gb-esp{color:var(--muted);font-style:italic}
+.gb-lista{display:grid;gap:8px;margin-top:8px}
+.gb-item{border-radius:18px;padding:12px 14px;text-align:left;border:0;color:var(--fg);cursor:pointer;display:grid;gap:3px;font:inherit}
+.gb-item b{font-size:15px;font-weight:600}
+.gb-item small{color:var(--muted);font-size:12.5px}
+.gb-item span{font-size:13.5px;color:var(--fg);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gb-chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);margin-left:6px;vertical-align:middle;font-weight:500}
+.gb-chip.lista{background:color-mix(in srgb,var(--st-ok) 30%,transparent)}
+.gb-chip.error{background:color-mix(in srgb,var(--st-crit) 40%,transparent)}
+.gb-det{border-radius:24px;padding:16px;margin-top:14px}
+.gb-det h2{margin:0 0 4px;font-size:20px}
+.gb-det h3{margin:16px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--c10)}
+.gb-det ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.45}
+.gb-det .gb-res{font-size:15px;line-height:1.5;margin:8px 0 0}
+.gb-dlg p{margin:0 0 8px;font-size:14.5px;line-height:1.45}
+.gb-dlg b{display:block;font-size:12px;letter-spacing:.3px}
+.gb-volver{border:0;background:none;color:var(--c10);font-size:15px;padding:6px 4px;cursor:pointer}
+.gb-acc{display:flex;gap:10px;margin-top:16px}
+.gb-acc button{flex:1;min-height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:var(--fg);font-size:14px;cursor:pointer}
+.gb-nota{font-size:12.5px;color:var(--muted);margin:8px 4px 0;line-height:1.4}
+.gb-pregs summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.gb-pregs{border-radius:22px;padding:12px 14px;margin-top:14px}
+.gb-pregs .gb-q{display:block;width:100%;text-align:left;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:var(--fg);padding:10px 2px;font-size:14px;line-height:1.35;cursor:pointer}
+.gb-pregs .gb-q small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px}
 .vig{margin-top:16px;border-radius:24px;padding:16px}
 .vig-fila{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .vig-fila+.vig-fila{margin-top:14px}
@@ -931,6 +975,30 @@ input[type=checkbox]{accent-color:var(--c10)}
 <p class="ideas-tip">Toca para abrir · deja picado para mover · dos toques para editar</p>
 <div class="tablero" id="tablero"><p class="ideas-vacio" id="ideasVacio">Toca + para pegar tu primera idea.</p></div>
 <button class="ideas-mas" id="ideaNueva" aria-label="Nuevo post-it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+</main></div>
+
+<div class="vista" id="v-grabar" role="tabpanel" aria-label="Grabadora"><main>
+<header class="titulo-pagina"><div><small class="fecha-hoy"></small><h1>Grabadora</h1></div></header>
+<div id="gbNueva">
+<section class="gb-form glass" aria-label="Contexto de la grabación">
+  <div class="gb-preg" id="gbPreg" hidden><span id="gbPregTxt"></span><button id="gbPregQuitar" aria-label="Quitar pregunta">✕</button></div>
+  <label for="gbTitulo">Título</label><input id="gbTitulo" placeholder="Junta con…, clase, plática…" maxlength="120" enterkeyhint="next">
+  <label for="gbPresentes">¿Quiénes están?</label><input id="gbPresentes" placeholder="Pato, …" maxlength="300" enterkeyhint="next">
+  <div class="gb-chips" id="gbChips"></div>
+  <label for="gbContexto">Contexto (opcional)</label><textarea id="gbContexto" placeholder="De qué va, qué quieres sacar de aquí…" maxlength="2000"></textarea>
+</section>
+<div class="gb-boton-caja">
+  <button class="gb-boton" id="gbBoton" aria-label="Empezar a grabar"><i></i></button>
+  <span class="gb-reloj" id="gbReloj">00:00</span>
+  <p class="gb-estado" id="gbEstado" role="status">Toca para grabar. Vuelve a tocar para terminar.</p>
+</div>
+<div class="gb-vivo glass" id="gbVivo" hidden aria-live="polite"></div>
+<p class="gb-nota">Deja el app abierta y la pantalla prendida mientras grabas. El texto aparece cada ~15 s. Al terminar, la compu arma el diálogo, el resumen y tus tareas, y actualiza tu gemelo. El audio se borra al transcribir.</p>
+<details class="gb-pregs glass" id="gbPregs" hidden><summary><span>Preguntas de Claude</span><b class="gb-chip" id="gbPregN"></b></summary><div id="gbPregLista"></div></details>
+<div class="seccion"><h2>Grabaciones</h2></div>
+<div class="gb-lista" id="gbLista"><p class="nota">Cargando…</p></div>
+</div>
+<div id="gbDet" hidden></div>
 </main></div>
 
 <div class="vista" id="v-pendientes" role="tabpanel" aria-label="Pendientes"><main>
@@ -1132,6 +1200,7 @@ input[type=checkbox]{accent-color:var(--c10)}
   <button role="tab" data-ir="pendientes" aria-selected="false" aria-label="Pendientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/></svg><span>Pendientes</span></button>
   <button role="tab" data-ir="ideas" aria-selected="false" aria-label="Ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>Ideas</span></button>
   <button role="tab" data-ir="cam" aria-selected="false" aria-label="Cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="3"/></svg><span>Cam</span></button>
+  <button role="tab" data-ir="grabar" aria-selected="false" aria-label="Grabadora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Grabar</span></button>
 </nav>
 
 <script>
@@ -1166,8 +1235,8 @@ const PALETAS = [
   { id:"nanohana",   n:"Nanohana",   k:"苔 · 海松 · 菜の花",   c60:"#14150C", c30:"#838A2D", c10:"#F7D94C" },
   { id:"arazome",    n:"Arazome",    k:"墨 · 胡桃 · 退紅",     c60:"#1B1717", c30:"#947A6D", c10:"#F596AA" },
 ];
-const ORDEN = ["inicio", "tracker", "finanzas", "condotec", "fede", "pendientes", "ideas", "cam"], NOMBRE = { inicio:"Inicio", tracker:"Tracker", finanzas:"Finanzas", condotec:"Condotec", fede:"Fede", pendientes:"Pendientes", ideas:"Ideas", cam:"Cam" };
-const DEF = { inicio:"daidai", tracker:"torinoko", finanzas:"kanzo", condotec:"neri", fede:"daidai", pendientes:"kaki", ideas:"shu", cam:"neri" }, LSP = "jlp-paletas";
+const ORDEN = ["inicio", "tracker", "finanzas", "condotec", "fede", "pendientes", "ideas", "cam", "grabar"], NOMBRE = { inicio:"Inicio", tracker:"Tracker", finanzas:"Finanzas", condotec:"Condotec", fede:"Fede", pendientes:"Pendientes", ideas:"Ideas", cam:"Cam", grabar:"Grabadora" };
+const DEF = { inicio:"daidai", tracker:"torinoko", finanzas:"kanzo", condotec:"neri", fede:"daidai", pendientes:"kaki", ideas:"shu", cam:"neri", grabar:"daidai" }, LSP = "jlp-paletas";
 let elegidas = (() => { try{ return Object.assign({}, DEF, JSON.parse(localStorage.getItem(LSP) || "{}")); }catch(e){ return { ...DEF }; } })();
 const pal = tab => PALETAS.find(p => p.id === elegidas[tab]) || PALETAS.find(p => p.id === DEF[tab]);
 function pintar(){
@@ -2273,7 +2342,7 @@ pintarCC(); // lo guardado en el teléfono se ve al instante
   }, { passive:false });
 })();
 /* ---------- pestañas: cada app vive en su iframe, se crea la primera vez y se queda viva ---------- */
-const vistas = { inicio:$("v-inicio"), condotec:$("v-condotec"), fede:$("v-fede"), pendientes:$("v-pendientes"), ideas:$("v-ideas"), cam:$("v-cam") };
+const vistas = { inicio:$("v-inicio"), condotec:$("v-condotec"), fede:$("v-fede"), pendientes:$("v-pendientes"), ideas:$("v-ideas"), cam:$("v-cam"), grabar:$("v-grabar") };
 let actual = "inicio";
 function vista(tab){
   if (!vistas[tab]){
@@ -2320,6 +2389,7 @@ function ir(tab, push){
   document.documentElement.dataset.tab = tab;
   pintar();
   if (tab === "cam"){ camVer(); if (typeof vigCargar === "function") vigCargar(); }
+  if (tab === "grabar" && typeof gbCargar === "function") gbCargar();
   document.querySelectorAll("nav [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === tab));
   moverPastilla();
   const ob = ordenBarra(), v = vista(tab), dir = Math.sign(ob.indexOf(tab) - ob.indexOf(anterior)) || 1;
@@ -2643,6 +2713,208 @@ pintarFede.forzar = true; pintarFede();
   addEventListener("resize", () => { if (actual === "ideas") pintar(); });
   new MutationObserver(() => { if (document.documentElement.dataset.tab === "ideas") pintar(); })
     .observe(document.documentElement, { attributes:true, attributeFilter:["data-tab"] });
+})();
+
+/* ---------- Grabadora: juntas, clases, pláticas y respuestas a las preguntas de Claude ----------
+   Un toque graba, otro termina. Cada ~15 s se cierra un tramo de audio y se sube; la laptop lo pasa por Whisper y el texto
+   sale aquí casi en vivo. Al terminar, la laptop arma el diálogo por persona, el resumen (tipo Teams), tus tareas
+   (van a Pendientes) y actualiza el gemelo digital. El audio se borra al transcribir. */
+var gbCargar;
+(() => {
+  const TRAMO_MS = 15000, LSPRES = "jlp-grab-presentes";
+  const BASE = ["Pato", "Papá", "Mamá", "César", "Adrian", "Dany", "Tato", "Mauro", "Rick", "Alexandra", "Victoria", "Ing Isidro", "Dani (Ternium)"];
+  let G = null;   // grabación en curso: {id, n, rec, st, t0, cola:[], subiendo, parar, wake, ac}
+  let pregunta = null, verId = 0, sondeo = 0, LISTA = [];
+  const fmt = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(x).padStart(2, "0"); };
+  const estado = t => { $("gbEstado").textContent = t; };
+  const mimeOk = () => ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+  const usados = () => { try{ return JSON.parse(localStorage.getItem(LSPRES) || "[]"); }catch(e){ return []; } };
+  function chips(){
+    const ya = $("gbPresentes").value.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+    const nombres = [...new Set([...usados(), ...BASE])].slice(0, 16);
+    $("gbChips").innerHTML = nombres.map(n => `<button type="button" data-gb-p="${esc(n)}" aria-pressed="${ya.includes(n.toLowerCase())}">${esc(n)}</button>`).join("");
+  }
+  $("gbChips").addEventListener("click", e => {
+    const b = e.target.closest("[data-gb-p]"); if (!b) return;
+    let l = $("gbPresentes").value.split(",").map(x => x.trim()).filter(Boolean);
+    const n = b.dataset.gbP, i = l.findIndex(x => x.toLowerCase() === n.toLowerCase());
+    i >= 0 ? l.splice(i, 1) : l.push(n);
+    $("gbPresentes").value = l.join(", "); chips(); guardarCtx();
+  });
+  $("gbPresentes").addEventListener("input", chips);
+  const ctx = () => ({ titulo:$("gbTitulo").value.trim(), presentes:$("gbPresentes").value.trim(), contexto:$("gbContexto").value.trim() });
+  let tCtx = 0;
+  function guardarCtx(){   // si ya está grabando, el contexto nuevo se manda también
+    clearTimeout(tCtx);
+    if (G && G.id) tCtx = setTimeout(() => api(cfg(), "grab_contexto", { id:G.id, ...ctx() }).catch(() => {}), 800);
+  }
+  ["gbTitulo", "gbContexto", "gbPresentes"].forEach(i => $(i).addEventListener("input", guardarCtx));
+
+  // ---- grabar ----
+  async function empezar(){
+    const c = cfg(); if (!c) return;
+    if (!window.MediaRecorder) return estado("Este navegador no puede grabar audio.");
+    let st;
+    try{ try{ if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; }catch(e){}
+      st = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:true, autoGainControl:true } }); }
+    catch(e){ return estado("Necesito permiso del micrófono."); }
+    G = { id:0, n:0, st, t0:Date.now(), cola:[], subiendo:false, parar:false, textos:[] };
+    $("gbBoton").classList.add("on"); $("gbBoton").setAttribute("aria-label", "Terminar grabación");
+    $("gbVivo").hidden = false; $("gbVivo").innerHTML = '<p class="gb-esp">Escuchando… el texto sale cada ~15 s.</p>';
+    if (navigator.vibrate) navigator.vibrate(15);
+    try{ G.wake = await navigator.wakeLock.request("screen"); }catch(e){}
+    // nivel del micrófono en el botón
+    try{ const ac = G.ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 512;
+      ac.createMediaStreamSource(st).connect(an); const buf = new Uint8Array(512);
+      G.vig = setInterval(() => { an.getByteTimeDomainData(buf); let x = 0; for (const v of buf) x += (v - 128) ** 2;
+        $("gbBoton").style.setProperty("--nv", Math.min(1, Math.sqrt(x / 512) / 128 * 6).toFixed(2));
+        $("gbReloj").textContent = fmt(Date.now() - G.t0); }, 120); }catch(e){}
+    const pr = ctx();
+    if (pr.presentes){ const u = [...new Set([...pr.presentes.split(",").map(x => x.trim()).filter(Boolean), ...usados()])].slice(0, 10); try{ localStorage.setItem(LSPRES, JSON.stringify(u)); }catch(e){} }
+    try{ G.id = (await api(c, "grab_nueva", { ...pr, pregunta_id:pregunta && pregunta.id, pregunta:pregunta && pregunta.texto })).id; }
+    catch(e){ G.idError = e; }
+    estado("Grabando · " + (G.id ? "transcribiendo en vivo" : "sin conexión, se sube al rato"));
+    tramo();
+    seguirVivo();
+  }
+  function tramo(){   // un MediaRecorder por tramo: cada pedazo es un audio completo que Whisper puede leer solo
+    if (!G || G.parar) return;
+    const m = mimeOk(), r = G.rec = new MediaRecorder(G.st, m ? { mimeType:m } : undefined), partes = [], n = G.n++;
+    r.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
+    r.onstop = () => { const b = new Blob(partes, { type:r.mimeType || m || "audio/mp4" }); if (b.size > 1500) { G.cola.push({ n, b }); subir(); } else G.vacios = (G.vacios || 0) + 1; };
+    r.start();
+    G.timer = setTimeout(() => { if (r.state !== "inactive") r.stop(); tramo(); }, TRAMO_MS);
+  }
+  async function subir(){
+    if (!G || G.subiendo) return; G.subiendo = true;
+    const yo = G;
+    try{
+      while (yo.cola.length){
+        if (!yo.id){ yo.id = (await api(cfg(), "grab_nueva", { ...ctx(), pregunta_id:pregunta && pregunta.id, pregunta:pregunta && pregunta.texto })).id; }
+        const { n, b } = yo.cola[0];
+        const audio = await new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1]); f.onerror = rej; f.readAsDataURL(b); });
+        await api(cfg(), "grab_tramo", { id:yo.id, n, audio, mime:b.type });
+        yo.cola.shift(); yo.subidos = (yo.subidos || 0) + 1;
+      }
+    }catch(e){ if (G === yo) estado("Grabando · sin conexión, " + yo.cola.length + " tramo(s) esperan"); setTimeout(() => { yo.subiendo = false; subir(); }, 5000); return; }
+    yo.subiendo = false;
+    if (yo.fin) yo.fin();
+  }
+  async function terminar(){
+    if (!G || G.parar) return;
+    const yo = G; yo.parar = true; clearTimeout(yo.timer); clearInterval(yo.vig);
+    $("gbBoton").classList.remove("on"); $("gbBoton").setAttribute("aria-label", "Empezar a grabar"); $("gbBoton").style.setProperty("--nv", 0);
+    if (navigator.vibrate) navigator.vibrate([10, 40, 10]);
+    estado("Subiendo lo último…");
+    await new Promise(r => { const x = yo.rec; if (x && x.state !== "inactive"){ x.addEventListener("stop", () => setTimeout(r, 50), { once:true }); x.stop(); } else r(); });
+    yo.st.getTracks().forEach(t => t.stop()); try{ yo.ac.close(); }catch(e){} try{ yo.wake && yo.wake.release(); }catch(e){}
+    try{ if (navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+    await new Promise(r => { if (!yo.cola.length && !yo.subiendo) r(); else { yo.fin = r; subir(); } });
+    try{
+      await api(cfg(), "grab_fin", { id:yo.id, tramos:yo.n - (yo.vacios || 0) });
+      estado("Listo. La compu está armando el resumen…");
+      pregunta = null; pintarPreg(); $("gbTitulo").value = ""; $("gbContexto").value = "";
+    }catch(e){ estado("No pude cerrar la grabación: " + e.message); }
+    const id = yo.id; G = null;
+    cargarLista(); abrir(id);
+  }
+  $("gbBoton").addEventListener("click", () => { G ? terminar() : empezar(); });
+
+  // ---- texto en vivo mientras graba ----
+  async function seguirVivo(){
+    const yo = G;
+    while (G === yo && !yo.parar){
+      if (yo.id){ try{ const v = await api(cfg(), "grab_ver", { id:yo.id }); pintarVivo(v); }catch(e){} }
+      await new Promise(r => setTimeout(r, 4000));
+    }
+  }
+  function pintarVivo(v){
+    const t = (v.vivo || []).filter(x => x.texto).map(x => `<p>${esc(x.texto)}</p>`).join("");
+    const caja = $("gbVivo"), abajo = caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 30;
+    caja.innerHTML = (t || '<p class="gb-esp">Escuchando…</p>') + (v.pendientes ? `<p class="gb-esp">Transcribiendo ${v.pendientes} tramo(s)…${v.laptop ? "" : " (la compu no contesta)"}</p>` : "");
+    if (abajo) caja.scrollTop = caja.scrollHeight;
+  }
+
+  // ---- preguntas de Claude ----
+  function pintarPreg(){
+    $("gbPreg").hidden = !pregunta; if (pregunta) $("gbPregTxt").textContent = "Respondes: " + pregunta.texto;
+  }
+  $("gbPregQuitar").addEventListener("click", () => { pregunta = null; pintarPreg(); });
+  $("gbPregLista").addEventListener("click", e => {
+    const b = e.target.closest("[data-gb-q]"); if (!b || G) return;
+    const q = (LISTA.preguntas || []).find(x => x.id === b.dataset.gbQ); if (!q) return;
+    pregunta = q; pintarPreg(); $("gbPregs").open = false;
+    if (!$("gbTitulo").value) $("gbTitulo").value = "Respuesta a Claude";
+    if (!$("gbPresentes").value) $("gbPresentes").value = "Pato";
+    chips();
+    $("v-grabar").querySelector("main").scrollTo({ top:0, behavior:"smooth" });
+  });
+
+  // ---- lista y detalle ----
+  const cuando = s => { const d = new Date(s); return d.toLocaleDateString("es-MX", { weekday:"short", day:"numeric", month:"short" }) + " " + d.toLocaleTimeString("es-MX", { hour:"numeric", minute:"2-digit" }); };
+  const ETQ = { grabando:"grabando", procesando:"procesando", lista:"lista", error:"error" };
+  async function cargarLista(){
+    const c = cfg(); if (!c) return;
+    try{
+      const [g, q] = await Promise.all([api(c, "grabaciones", {}), api(c, "preguntas", {}).catch(() => ({}))]);
+      LISTA = { ...g, preguntas:q.preguntas || [] };
+      $("gbLista").innerHTML = g.grabaciones.length ? g.grabaciones.map(x => `<button class="gb-item glass card" data-gb-id="${x.id}">` +
+        `<b>${esc(x.titulo || "Sin título")}<span class="gb-chip ${x.estado}">${ETQ[x.estado] || esc(x.estado)}</span></b>` +
+        `<small>${esc(cuando(x.inicio))}${x.presentes ? " · " + esc(x.presentes) : ""}</small>` + (x.resumen ? `<span>${esc(x.resumen)}</span>` : "") + `</button>`).join("")
+        : '<p class="nota">Todavía no hay grabaciones.</p>';
+      const qs = LISTA.preguntas;
+      $("gbPregs").hidden = !qs.length; $("gbPregN").textContent = qs.length;
+      let sec = "";
+      $("gbPregLista").innerHTML = qs.map(x => { const h = x.seccion !== sec ? (sec = x.seccion) : ""; return `<button class="gb-q" data-gb-q="${esc(x.id)}">${h ? `<small>${esc(h)}</small>` : ""}${esc(x.texto)}</button>`; }).join("");
+    }catch(e){ $("gbLista").innerHTML = `<p class="nota">No pude cargar: ${esc(e.message)}</p>`; }
+  }
+  $("gbLista").addEventListener("click", e => { const b = e.target.closest("[data-gb-id]"); if (b) abrir(+b.dataset.gbId); });
+  const lista = (t, l, f) => l && l.length ? `<h3>${t}</h3><ul>${l.map(f).join("")}</ul>` : "";
+  const fecha = f => f ? ` <small style="color:var(--muted)">· ${esc(f)}</small>` : "";
+  const COL = ["var(--c10)", "#4dd0e1", "#ffb86b", "#a78bfa", "#7ee081", "#ff8fab"];
+  async function abrir(id){
+    if (!id) return;
+    verId = id; clearTimeout(sondeo);
+    $("gbNueva").hidden = true; $("gbDet").hidden = false;
+    let v;
+    try{ v = await api(cfg(), "grab_ver", { id }); }catch(e){ $("gbDet").innerHTML = `<button class="gb-volver" data-gb-volver>‹ Grabaciones</button><p class="nota">${esc(e.message)}</p>`; return; }
+    if (verId !== id) return;
+    const r = v.resultado || {}, quien = {}, color = n => quien[n] || (quien[n] = COL[Object.keys(quien).length % COL.length]);
+    let h = `<button class="gb-volver" data-gb-volver>‹ Grabaciones</button><section class="gb-det glass">` +
+      `<h2>${esc(v.titulo || r.titulo_sugerido || "Sin título")}</h2><small style="color:var(--muted)">${esc(cuando(v.inicio))}${v.presentes ? " · " + esc(v.presentes) : ""}</small>`;
+    if (v.estado === "lista"){
+      h += (r.resumen ? `<p class="gb-res">${esc(r.resumen)}</p>` : "") +
+        lista("Lo que te pidieron", r.me_pidieron, x => `<li>${esc(x.tarea)}${fecha(x.fecha)}</li>`) +
+        lista("Lo que harán los demás", r.haran_otros, x => `<li><b>${esc(x.quien || "")}</b> ${esc(x.que || "")}${fecha(x.fecha)}</li>`) +
+        lista("Lo que va a pasar", r.va_a_pasar, x => `<li>${esc(x.que || "")}${fecha(x.fecha)}</li>`) +
+        lista("Decisiones", r.decisiones, x => `<li>${esc(typeof x === "string" ? x : x.que || JSON.stringify(x))}</li>`) +
+        lista("Puntos clave", r.puntos, x => `<li>${esc(typeof x === "string" ? x : JSON.stringify(x))}</li>`) +
+        (r.gemelo ? `<h3>Gemelo digital</h3><p class="gb-res" style="font-size:13.5px">${esc(r.gemelo)}</p>` : "") +
+        (r.dialogo && r.dialogo.length ? `<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--c10);font-size:14px">Transcripción (${r.dialogo.length} turnos)</summary><div class="gb-dlg" style="margin-top:10px">` +
+          r.dialogo.map(d => `<p><b style="color:${color(d.quien || "?")}">${esc(d.quien || "?")}</b>${esc(d.texto || "")}</p>`).join("") + `</div></details>` : "");
+    } else if (v.estado === "error"){
+      h += `<p class="gb-res">No se pudo terminar: ${esc(v.error || "error")}. Se reintenta solo.</p>`;
+    } else {
+      const t = (v.vivo || []).filter(x => x.texto).map(x => `<p>${esc(x.texto)}</p>`).join("");
+      h += `<p class="gb-res">${v.estado === "grabando" ? "Grabando…" : "La compu está armando el diálogo y el resumen…"}${v.laptop ? "" : " (la compu no contesta; se hace cuando prenda)"}</p>` +
+        (t ? `<div class="gb-dlg" style="margin-top:10px;opacity:.85">${t}</div>` : "");
+      sondeo = setTimeout(() => { if (verId === id && actual === "grabar") abrir(id); }, 5000);
+    }
+    h += (v.contexto ? `<h3>Contexto</h3><p class="gb-res" style="font-size:13.5px">${esc(v.contexto)}</p>` : "") +
+      `<div class="gb-acc"><button data-gb-quitar="${id}">Quitar de la lista</button></div></section>`;
+    $("gbDet").innerHTML = h;
+  }
+  $("gbDet").addEventListener("click", async e => {
+    if (e.target.closest("[data-gb-volver]")){ verId = 0; clearTimeout(sondeo); $("gbDet").hidden = true; $("gbNueva").hidden = false; cargarLista(); return; }
+    const q = e.target.closest("[data-gb-quitar]");
+    if (q && confirm("¿Quitar esta grabación de la lista? Lo que ya pasó al gemelo y a Pendientes se queda.")){
+      try{ await api(cfg(), "grab_quitar", { id:+q.dataset.gbQuitar }); }catch(err){ return alert(err.message); }
+      verId = 0; $("gbDet").hidden = true; $("gbNueva").hidden = false; cargarLista();
+    }
+  });
+  gbCargar = () => { chips(); if (!G && $("gbDet").hidden) cargarLista(); };
+  window.addEventListener("beforeunload", e => { if (G){ e.preventDefault(); e.returnValue = ""; } });
 })();
 
 /* ---------- El anillo de Fede (logo) ----------
