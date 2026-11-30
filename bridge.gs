@@ -5,14 +5,21 @@
  * Se implementa como Aplicación web: Ejecutar como "Yo", Acceso "Cualquier usuario".
  * Sin la CLAVE correcta no lee ni escribe nada, y solo toca las dos hojas de HOJAS.
  */
-const CLAVE = '__CLAVE__';
+// La clave no va escrita aquí: la primera llamada del server (que es el único que conoce esta URL) la deja guardada
+// en las propiedades del script, y desde ahí todas deben traer esa misma clave.
+function claveGuardada(k) {
+  const p = PropertiesService.getScriptProperties();
+  let c = p.getProperty('CLAVE');
+  if (!c && k && k.length >= 16) { p.setProperty('CLAVE', k); c = k; }
+  return c || '';
+}
 const HOJAS = ['1L90iaeKk-U3Y7siZ4h7pFOfguUrEbK4IVvqk1YEuFFM', '1Wj1YoOCuqjQB-4rtikdTKAhFRCSRloNsWJeLMez4vic', '1Slfw8A9kXoBCsWPFIQyA6bi7XKKoURifbZcyqGzf_x0'];
 
 function doPost(e) {
   let out;
   try {
     const req = JSON.parse(e.postData.contents);
-    if (!igual(String(req.k || ''), CLAVE)) throw new Error('Clave incorrecta');
+    if (!igual(String(req.k || ''), claveGuardada(String(req.k || '')))) throw new Error('Clave incorrecta');
     const x = req.input || {};
     if (req.tool !== 'eventos' && req.tool !== 'evento' && HOJAS.indexOf(x.spreadsheetId) < 0) throw new Error('Hoja no permitida');
     out = { result: correr(req.tool, x) };

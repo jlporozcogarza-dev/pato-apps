@@ -14,7 +14,7 @@ Este archivo es la memoria de trabajo del app de Pato. Léelo antes de tocar JLP
 - **JLP** (`index.html`): PWA de una sola página. Tracker y Finanzas son iframes que se generan con `python build.py` desde `src/`.
 - **Publicar:** `git commit` → `git push` → `ssh pato@192.168.1.110 'cd ~/apps/pato-apps && git pull -q --ff-only'`.
 - **Server** (`../servidor-casa/puente/puente.py`, en `/opt/pato-puente`): se sube con `bash subir_puente.sh`. Copia las hojas y el Google Calendar cada 5 min sin gastar tokens.
-- **Puente de Google Apps Script:** proyecto «Proyecto sin título», hoy en la **versión 7**. El `bridge.gs` local **no tiene la clave real**.
+- **Puente de Google Apps Script:** proyecto «JLP puente» (id 1gpvvyl-Snbsp…, creado 30 nov 2026 porque el viejo «Proyecto sin título» se borró solo; implementación AKfycbx4FVeQ…, versión 1). La clave ya no va en el código: la primera llamada del server la guarda en Propiedades del script (`claveGuardada`). `bridge.gs` local = código actual.
   - En el editor, cambia solo funciones (cortando desde `function eventos(`).
   - Apps Script autoguarda lo que pongas con `setValue`.
   - Después: Implementar → Gestionar → lápiz → Versión nueva.
