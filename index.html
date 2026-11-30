@@ -1182,7 +1182,26 @@ input[type=checkbox]{accent-color:var(--c10)}
   <p class="sub">Paletas del diccionario de colores japonés. Fondo 60 · vidrio 30 · acento 10.</p>
   <div id="carriles"></div>
   <div class="fila"><button id="restablecer">Restablecer</button><button class="listo" id="cerrarColores">Listo</button></div>
+  <div class="fila"><button id="copiarLink">Copiar link para otro equipo</button></div>
 </section>
+<script>
+/* Para instalar JLP en otro equipo (iPad): copia el link con tu clave; con el portapapeles compartido de Apple se pega allá. */
+document.getElementById("copiarLink").addEventListener("click", async e => {
+  const b = e.currentTarget; let c = null;
+  try{ c = JSON.parse(localStorage.getItem(LS) || "null"); }catch(err){}
+  if (!c || !c.k) return b.textContent = "Este equipo no tiene clave";
+  const link = "https://jlpog.app/?u=" + encodeURIComponent(c.u || "jlpog") + "&k=" + encodeURIComponent(c.k);
+  let ok = false;
+  try{ await navigator.clipboard.writeText(link); ok = true; }
+  catch(err){   // respaldo: copiar con una caja de texto escondida
+    const t = document.createElement("textarea"); t.value = link; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0";
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, link.length);
+    try{ ok = document.execCommand("copy"); }catch(e2){} t.remove();
+  }
+  b.textContent = ok ? "Copiado ✓ pégalo en el otro equipo" : "No se pudo copiar";
+  setTimeout(() => { b.textContent = "Copiar link para otro equipo"; }, 4000);
+});
+</script>
 
 
 <!-- Fede en todas las pestañas: en Inicio va en el lugar del logo; en las demás flota sobre la barra -->
