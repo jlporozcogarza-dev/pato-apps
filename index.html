@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--c60);color:var(-
 .vista.on{display:block}
 html,body,.vista{overscroll-behavior:none} /* sin rebote al jalar hacia abajo (dejaba un hueco y en Tracker/Finanzas se veía blanco) */
 /* las apps ya respetan la muesca del iPhone por su cuenta: el iframe va a pantalla completa */
-#v-inicio,#v-condotec,#v-pendientes,#v-ideas,#v-cam,#v-fede{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(14px,env(safe-area-inset-top)) 16px calc(78px + max(4px,calc(env(safe-area-inset-bottom) - var(--franja,0px) - 12px)))}
+#v-inicio,#v-condotec,#v-pendientes,#v-ideas,#v-cam,#v-fede,#v-grabar{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(14px,env(safe-area-inset-top)) 16px calc(78px + max(4px,calc(env(safe-area-inset-bottom) - var(--franja,0px) - 12px)))}
 /* el Inicio cabe en una pantalla: la gráfica toma lo que sobre (si un teléfono es muy chico, se puede deslizar) */
 #v-inicio main{display:flex;flex-direction:column;min-height:100%;gap:10px}
 #v-inicio main>*{flex:none}
@@ -753,6 +753,36 @@ header .ajustes{visibility:hidden} /* en Inicio se usa el fijo de arriba a la de
 .mas-hechas{display:block;width:100%;margin-top:8px;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--muted);font-size:13px;cursor:pointer}
 #v-pendientes.entra :is(.tar-prog,.tar-nueva,#tarLista){animation:sube .55s cubic-bezier(.2,.8,.2,1) .08s both}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- iPad / pantallas grandes: barra lateral tipo HUD y columnas ---------- */
+@media (min-width:900px){
+  nav{left:max(14px,env(safe-area-inset-left));right:auto;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;width:78px;max-width:none;margin:0;padding:8px;gap:2px}
+  nav.oculta{transform:translate(-160%,-50%)}
+  nav button{flex:none;width:100%;height:62px;border-radius:22px}
+  nav button span{font-size:10.5px}
+  nav button[aria-selected=true]::after{left:3px;top:50%;width:3px;height:16px;margin:-8px 0 0}
+  .pastilla{top:0}
+  .vista{left:106px;width:calc(100% - 106px)}
+  #v-inicio,#v-condotec,#v-pendientes,#v-ideas,#v-cam,#v-fede,#v-grabar{padding:max(22px,env(safe-area-inset-top)) 28px 36px 18px}
+  main{max-width:1180px}
+  .titulo-pagina h1{font-size:40px}
+  /* Inicio: tablero de dos columnas; las gráficas abiertas van a lo ancho */
+  #v-inicio main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start;align-items:start}
+  #v-inicio main>header,#v-inicio main>.conectar,#v-inicio main>.sgraf{grid-column:1/-1}
+  #v-inicio .cuatro{align-self:stretch}
+  /* Pendientes, Grabadora, Condotec y Cam: dos columnas */
+  #v-pendientes main,#v-grabar #gbNueva,#v-condotec main,#v-cam main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+  #v-pendientes main>header,#v-condotec main>header,#v-condotec main>.accesos,#v-cam main>header,#v-cam .cam-nota{grid-column:1/-1}
+  #v-cam .cam-nota{order:3}
+  #v-grabar #gbDet{max-width:860px;margin:0 auto}
+  #v-grabar .gb-vivo{max-height:52vh}
+  .col-b>.seccion:first-child{margin-top:0}
+  #v-ideas main{max-width:none}
+}
+@media (min-width:1200px){
+  #v-inicio main{grid-template-columns:1.1fr 1fr 1fr}
+  #v-inicio main>[data-bloque=whoop]{grid-row:span 2}
+}
+
 /* Acentos neón chiquitos (el brillo de la barrita de los eventos), solo en detalles para que no canse */
 .seccion h2{display:flex;align-items:center;gap:10px}
 .seccion h2::before{content:"";width:4px;height:.9em;border-radius:2px;background:var(--c10);box-shadow:0 0 10px var(--c10);flex:none}
@@ -979,7 +1009,7 @@ input[type=checkbox]{accent-color:var(--c10)}
 
 <div class="vista" id="v-grabar" role="tabpanel" aria-label="Grabadora"><main>
 <header class="titulo-pagina"><div><small class="fecha-hoy"></small><h1>Grabadora</h1></div></header>
-<div id="gbNueva">
+<div id="gbNueva"><div class="col-a">
 <section class="gb-form glass" aria-label="Contexto de la grabación">
   <div class="gb-preg" id="gbPreg" hidden><span id="gbPregTxt"></span><button id="gbPregQuitar" aria-label="Quitar pregunta">✕</button></div>
   <label for="gbTitulo">Título</label><input id="gbTitulo" placeholder="Junta con…, clase, plática…" maxlength="120" enterkeyhint="next">
@@ -994,15 +1024,17 @@ input[type=checkbox]{accent-color:var(--c10)}
 </div>
 <div class="gb-vivo glass" id="gbVivo" hidden aria-live="polite"></div>
 <p class="gb-nota">Deja el app abierta y la pantalla prendida mientras grabas. El texto aparece cada ~15 s. Al terminar, la compu arma el diálogo, el resumen y tus tareas, y actualiza tu gemelo. El audio se borra al transcribir.</p>
+</div><div class="col-b">
 <details class="gb-pregs glass" id="gbPregs" hidden><summary><span>Preguntas de Claude</span><b class="gb-chip" id="gbPregN"></b></summary><div id="gbPregLista"></div></details>
 <div class="seccion"><h2>Grabaciones</h2></div>
 <div class="gb-lista" id="gbLista"><p class="nota">Cargando…</p></div>
-</div>
+</div></div>
 <div id="gbDet" hidden></div>
 </main></div>
 
 <div class="vista" id="v-pendientes" role="tabpanel" aria-label="Pendientes"><main>
 <header class="titulo-pagina"><div><small class="fecha-hoy"></small><h1>Pendientes</h1></div></header>
+<div class="col-a">
 <section class="tar-prog glass" aria-label="Avance de tus tareas">
   <div class="fila"><span class="hechas-n"><b class="num" id="tarHoyNum">–</b><small>de hoy</small></span><span class="sig" id="tarSig"></span></div>
   <span class="medidor"><i id="tarHoyBarra"></i></span>
@@ -1024,6 +1056,7 @@ input[type=checkbox]{accent-color:var(--c10)}
   <summary><span>Hechas</span><b id="tarHechasCuenta"></b><i aria-hidden="true"></i></summary>
   <div class="renglones" id="tarHechas"></div>
 </details>
+</div><div class="col-b">
 <div class="seccion"><h2>Calendario</h2></div>
 <section class="calendario glass" aria-label="Calendario">
   <div class="cal-top"><button class="cal-nav" id="mesAnt" aria-label="Mes anterior">‹</button><b id="calMes"></b><button class="cal-nav" id="mesSig" aria-label="Mes siguiente">›</button></div>
@@ -1033,6 +1066,7 @@ input[type=checkbox]{accent-color:var(--c10)}
 </section>
 <div class="seccion"><h2 id="agTitulo">Hoy</h2><span id="agFecha"></span></div>
 <div class="renglones" id="agDia"><p class="nota">Cargando…</p></div>
+</div>
 
 </main></div>
 
@@ -2441,7 +2475,8 @@ medirFranja(); addEventListener("resize", medirFranja);
 
 function moverPastilla(){
   const b = document.querySelector(`nav [data-ir="${actual}"]`), p = $("pastilla");
-  p.style.width = b.offsetWidth + "px"; p.style.transform = `translateX(${b.offsetLeft}px)`;
+  if (matchMedia("(min-width:900px)").matches){ p.style.width = b.offsetWidth + "px"; p.style.height = b.offsetHeight + "px"; p.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`; }
+  else { p.style.height = ""; p.style.width = b.offsetWidth + "px"; p.style.transform = `translateX(${b.offsetLeft}px)`; }
 }
 addEventListener("resize", moverPastilla);
 /* Barra: dejar picada una pestaña ~0.4 s y deslizarla para cambiar el orden (se guarda en el teléfono) */
