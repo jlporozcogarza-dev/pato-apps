@@ -218,7 +218,8 @@ html.entra #app>.col>*{{animation:jlpSube .55s cubic-bezier(.2,.8,.2,1) both}}
   h1,html.embed .top-l h1{{font-size:40px!important}}
   .top,html.embed .top{{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative;margin-top:0;padding-top:0;padding-right:56px}}
   html:not(.embed) .top{{padding-right:0}}
-  .top-l,html.embed .top-l{{padding-left:0;min-height:0;display:block;text-align:left}}
+  .top-l{{padding-left:0;min-height:0;display:block;text-align:left}}
+  html.embed .top-l{{padding-left:74px;min-height:62px;display:flex;flex-direction:column;justify-content:center;text-align:left}}
   html.embed .top-l .eyebrow{{margin:0 0 6px}}
   .title-row{{margin-top:0}}
   html.embed .sync{{position:static;transform:none;margin-left:auto}}
