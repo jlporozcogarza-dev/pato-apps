@@ -755,8 +755,9 @@ header .ajustes{visibility:hidden} /* en Inicio se usa el fijo de arriba a la de
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ---------- iPad / pantallas grandes: barra lateral tipo HUD y columnas ---------- */
 @media (min-width:900px){
-  nav{left:max(14px,env(safe-area-inset-left));right:auto;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;width:78px;max-width:none;margin:0;padding:8px;gap:2px}
-  nav.oculta{transform:translate(-160%,-50%)}
+  nav{left:max(14px,env(safe-area-inset-left));right:auto;top:calc(max(14px,env(safe-area-inset-top)) + 92px);bottom:auto;transform:none;flex-direction:column;width:78px;max-width:none;max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - 106px);overflow-y:auto;scrollbar-width:none;margin:0;padding:8px;gap:2px}
+  nav::-webkit-scrollbar{display:none}
+  nav.oculta{transform:translateX(-160%)}
   nav button{flex:none;width:100%;height:62px;border-radius:22px}
   nav button span{font-size:10.5px}
   nav button[aria-selected=true]::after{left:3px;top:50%;width:3px;height:16px;margin:-8px 0 0}
@@ -852,6 +853,7 @@ input[type=checkbox]{accent-color:var(--c10)}
 .gb-dlg b{display:block;font-size:12px;letter-spacing:.3px}
 .gb-volver{border:0;background:none;color:var(--c10);font-size:15px;padding:6px 4px;cursor:pointer}
 .gb-acc{display:flex;gap:10px;margin-top:16px}
+.gb-acc .gb-claude{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:14px;background:var(--c10);color:#000;font-weight:600;font-size:14px;text-decoration:none}
 .gb-acc button{flex:1;min-height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:var(--fg);font-size:14px;cursor:pointer}
 .gb-nota{font-size:12.5px;color:var(--muted);margin:8px 4px 0;line-height:1.4}
 .gb-pregs summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
@@ -1219,19 +1221,21 @@ input[type=checkbox]{accent-color:var(--c10)}
   <div class="fila"><button id="copiarLink">Copiar link para otro equipo</button></div>
 </section>
 <script>
+async function copiarTexto(txt){
+  try{ await navigator.clipboard.writeText(txt); return true; }
+  catch(err){   // respaldo: copiar con una caja de texto escondida
+    const t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0";
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, txt.length);
+    let ok = false; try{ ok = document.execCommand("copy"); }catch(e2){} t.remove(); return ok;
+  }
+}
 /* Para instalar JLP en otro equipo (iPad): copia el link con tu clave; con el portapapeles compartido de Apple se pega allá. */
 document.getElementById("copiarLink").addEventListener("click", async e => {
   const b = e.currentTarget; let c = null;
   try{ c = JSON.parse(localStorage.getItem(LS) || "null"); }catch(err){}
   if (!c || !c.k) return b.textContent = "Este equipo no tiene clave";
   const link = "https://jlpog.app/?u=" + encodeURIComponent(c.u || "jlpog") + "&k=" + encodeURIComponent(c.k);
-  let ok = false;
-  try{ await navigator.clipboard.writeText(link); ok = true; }
-  catch(err){   // respaldo: copiar con una caja de texto escondida
-    const t = document.createElement("textarea"); t.value = link; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0";
-    document.body.appendChild(t); t.select(); t.setSelectionRange(0, link.length);
-    try{ ok = document.execCommand("copy"); }catch(e2){} t.remove();
-  }
+  const ok = await copiarTexto(link);
   b.textContent = ok ? "Copiado ✓ pégalo en el otro equipo" : "No se pudo copiar";
   setTimeout(() => { b.textContent = "Copiar link para otro equipo"; }, 4000);
 });
@@ -2956,11 +2960,41 @@ var gbCargar;
       sondeo = setTimeout(() => { if (verId === id && actual === "grabar") abrir(id); }, 5000);
     }
     h += (v.contexto ? `<h3>Contexto</h3><p class="gb-res" style="font-size:13.5px">${esc(v.contexto)}</p>` : "") +
+      (v.estado === "lista" ? `<div class="gb-acc"><a class="gb-claude" href="${esc(enClaude(v))}" target="_blank" rel="noopener">Resumen en Claude ↗</a><button data-gb-copiar>Copiar todo</button></div>` : "") +
       `<div class="gb-acc"><button data-gb-quitar="${id}">Quitar de la lista</button></div></section>`;
+    vista = v;
     $("gbDet").innerHTML = h;
+  }
+  let vista = null;
+  const enc = v => `${v.titulo || (v.resultado || {}).titulo_sugerido || "Junta"} · ${cuando(v.inicio)}${v.presentes ? " · Presentes: " + v.presentes : ""}`;
+  // Todo lo que se habló, completo (diálogo con nombres; si no hay, el texto corrido)
+  function textoTodo(v){
+    const r = v.resultado || {}, d = r.dialogo || [];
+    const cuerpo = d.length ? d.map(x => `${x.t ? "[" + x.t + "] " : ""}${x.quien || "?"}: ${x.texto || ""}`).join("\n\n") : (r.texto_plano || "");
+    return enc(v) + (v.contexto ? "\nContexto: " + v.contexto : "") + "\n\n" + cuerpo;
+  }
+  // Chat nuevo normal de Claude con el resumen ya escrito (claude.ai/new?q=…); se recorta para que el link no se pase de largo
+  function enClaude(v){
+    const r = v.resultado || {}, L = (t, l, f) => l && l.length ? `\n\n${t}:\n` + l.map(x => "- " + f(x)).join("\n") : "";
+    const fx = x => x && x.fecha ? ` (${x.fecha})` : "";
+    let t = "Te paso el resumen de una junta que grabé. Tenlo de contexto; después te voy a preguntar cosas de ella.\n\n" + enc(v) +
+      (v.contexto ? "\nContexto: " + v.contexto : "") + "\n\nResumen: " + (r.resumen || "") +
+      L("Lo que me pidieron", r.me_pidieron, x => (x.tarea || "") + fx(x)) +
+      L("Lo que harán los demás", r.haran_otros, x => `${x.quien || ""}: ${x.que || ""}${fx(x)}`) +
+      L("Lo que va a pasar", r.va_a_pasar, x => (x.que || "") + fx(x)) +
+      L("Decisiones", r.decisiones, x => typeof x === "string" ? x : x.que || "") +
+      L("Puntos clave", r.puntos, x => typeof x === "string" ? x : JSON.stringify(x));
+    if (t.length > 6000) t = t.slice(0, 6000) + "…";
+    return "https://claude.ai/new?q=" + encodeURIComponent(t);
   }
   $("gbDet").addEventListener("click", async e => {
     if (e.target.closest("[data-gb-volver]")){ verId = 0; clearTimeout(sondeo); $("gbDet").hidden = true; $("gbNueva").hidden = false; cargarLista(); return; }
+    const cp = e.target.closest("[data-gb-copiar]");
+    if (cp && vista){
+      const ok = await copiarTexto(textoTodo(vista));
+      cp.textContent = ok ? "Copiado ✓" : "No se pudo copiar"; setTimeout(() => { cp.textContent = "Copiar todo"; }, 3000);
+      return;
+    }
     const q = e.target.closest("[data-gb-quitar]");
     if (q && confirm("¿Quitar esta grabación de la lista? Lo que ya pasó al gemelo y a Pendientes se queda.")){
       try{ await api(cfg(), "grab_quitar", { id:+q.dataset.gbQuitar }); }catch(err){ return alert(err.message); }
