@@ -205,7 +205,24 @@ html.embed,html.embed body{{overscroll-behavior:none}} /* sin rebote al jalar: e
 @keyframes jlpSube{{from{{opacity:0;transform:translateY(16px)}}to{{opacity:1;transform:none}}}}
 html.entra #app>*{{animation:jlpSube .55s cubic-bezier(.2,.8,.2,1) both}}
 {"".join(f"html.entra #app>:nth-child({i}){{animation-delay:{(i - 1) * 0.05:.2f}s}}" for i in range(1, 10))}
-@media (prefers-reduced-motion:reduce){{html.entra #app>*{{animation:none}}}}
+@media (prefers-reduced-motion:reduce){{html.entra #app>*,html.entra #app>.col>*{{animation:none}}}}
+html.entra #app>.col>*{{animation:jlpSube .55s cubic-bezier(.2,.8,.2,1) both}}
+/* Teléfono: las columnas no existen (display:contents), el orden es el de siempre */
+.col{{display:contents}}
+/* iPad horizontal / monitor: mismo formato que JLP (index.html): cabecera a la izquierda, 2 columnas hasta 1180 px */
+@media (min-width:900px){{
+  body{{padding-left:max(18px,env(safe-area-inset-left,0px))!important;padding-right:max(28px,env(safe-area-inset-right,0px))!important;padding-top:max(14px,env(safe-area-inset-top,0px))!important}}
+  html body .app{{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;row-gap:22px;align-items:start}}
+  html body .app>.top,html body .app>.banner,html body .app>.foot{{grid-column:1/-1}}
+  html body .col{{display:flex;flex-direction:column;gap:26px;min-width:0}}
+  h1,html.embed .top-l h1{{font-size:40px!important}}
+  .top,html.embed .top{{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative;margin-top:0;padding-top:0;padding-right:56px}}
+  html:not(.embed) .top{{padding-right:0}}
+  .top-l,html.embed .top-l{{padding-left:0;min-height:0;display:block;text-align:left}}
+  html.embed .top-l .eyebrow{{margin:0 0 6px}}
+  .title-row{{margin-top:0}}
+  html.embed .sync{{position:static;transform:none;margin-left:auto}}
+}}
 </style>
 """
 
