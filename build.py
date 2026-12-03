@@ -207,6 +207,8 @@ html.entra #app>*{{animation:jlpSube .55s cubic-bezier(.2,.8,.2,1) both}}
 {"".join(f"html.entra #app>:nth-child({i}){{animation-delay:{(i - 1) * 0.05:.2f}s}}" for i in range(1, 10))}
 @media (prefers-reduced-motion:reduce){{html.entra #app>*,html.entra #app>.col>*{{animation:none}}}}
 html.entra #app>.col>*{{animation:jlpSube .55s cubic-bezier(.2,.8,.2,1) both}}
+*{{scrollbar-width:none}}
+*::-webkit-scrollbar{{display:none}}
 /* Teléfono: las columnas no existen (display:contents), el orden es el de siempre */
 .col{{display:contents}}
 /* iPad horizontal / monitor: mismo formato que JLP (index.html): cabecera a la izquierda, 2 columnas hasta 1180 px */
