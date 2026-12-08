@@ -187,7 +187,7 @@ html:not(.embed) body{{background:radial-gradient(60% 40% at 90% 0%,{m(10, 16)},
 html.embed body{{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}}
 html.embed:root{{padding-top:0!important}} html.embed body{{padding-top:max(0px,calc(env(safe-area-inset-top) - 2px))!important}} /* la app ya traía su margen de muesca en :root; dentro de JLP se quita para no sumarlo dos veces, y la cabecera queda centrada con el anillo de Fede (centro = muesca + 49 px) */
 html.embed .top{{position:relative;align-items:center;padding-top:0;margin-top:4px}}
-html.embed .top-l{{padding-left:74px;min-height:62px;display:flex;flex-direction:column;justify-content:center}} /* a la izquierda va el anillo de Fede de JLP */
+html.embed .top-l{{min-height:62px;display:flex;flex-direction:column;justify-content:center}}
 html.embed .top-l .eyebrow{{font:400 13px/1.2 var(--font-body,-apple-system,sans-serif);letter-spacing:0;text-transform:none;color:var(--muted);margin:0 0 6px}}
 html.embed .top-l h1{{margin:0;font-family:var(--font-display);font-weight:800;font-size:32px;line-height:1.05;letter-spacing:-.02em}}
 html.embed .top-l .title-row{{margin:0}}
