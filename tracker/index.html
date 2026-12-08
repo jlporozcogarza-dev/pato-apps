@@ -593,18 +593,18 @@ h1{font-weight:700;letter-spacing:-.035em}
     if (cap !== "mcp") return null;
     var c = load(); if (!c) return null;
     // u = URL completa de un puente (o un id viejo de Apps Script: se ignora, ya no hay atajo directo a Sheets).
-    // Todo va al puente de la casa. update_values se reintenta 2 veces con espera; append_values va UNA sola vez (reintentar podria duplicar la fila);
+    // Todo va al puente de la casa. update_values y update_por_id se reintentan 2 veces con espera; append_values va UNA sola vez (reintentar podria duplicar la fila);
     // si falla se avisa "No se guardó" y no se escribe por ningún otro camino.
     var url = /^https:/.test(c.u) ? c.u : "https://api.jlpog.app/";
     var esperar = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
     return { callTool: async function(srv, tool, input){
       var res, j, body = JSON.stringify({ k:c.k, tool:tool, input:input });
-      var escritura = (tool === "update_values" || tool === "append_values");
-      var intentos = tool === "update_values" ? 3 : 1;
+      var escritura = (tool === "update_values" || tool === "update_por_id" || tool === "append_values" || tool === "delete_por_id");
+      var intentos = (tool === "update_values" || tool === "update_por_id") ? 3 : 1;   // delete_por_id tampoco se reintenta: borraria otra fila igual
       for (var i = 0; i < intentos; i++){
         try{
           // update y get son idempotentes: se cortan a los 15 s. append no lleva corte (un corte tras escribir podria duplicar la fila).
-          res = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, signal: (tool === "update_values" || tool === "get_values") && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+          res = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, signal: (tool === "update_values" || tool === "update_por_id" || tool === "get_values") && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
           j = await res.json(); break;
         }catch(e){
           if (i === intentos - 1) throw { code: escritura ? "write_failed" : "server_unavailable", message:String(e) };
@@ -904,7 +904,7 @@ function applyDias(values){
   S.days = next;
 }
 function toFood(row,i){
-  return { fecha:normDate(row[0]), hora:String(row[1]||"").trim(), comida:String(row[2]||"").trim()||"Sin nombre", kcal:num(row[3]), prot:num(row[4]), origen:String(row[5]||"").trim(), row:i+1 };
+  return { fecha:normDate(row[0]), hora:String(row[1]||"").trim(), comida:String(row[2]||"").trim()||"Sin nombre", kcal:num(row[3]), prot:num(row[4]), origen:String(row[5]||"").trim(), row:i+1, llave:[row[0],row[1],row[2],row[3],row[4]] };
 }
 function applyComidas(values){
   const list = [];
@@ -1052,7 +1052,7 @@ function saveDay(date, patch){
       const values = [rowFor(date)];
       let newRow = row;
       if (row){
-        await call("update_values", { spreadsheetId:SHEET_ID, range:"Dias!A"+row+":K"+row, values });
+        await call("update_por_id", { spreadsheetId:SHEET_ID, tab:"Dias", claves:{ A:"'"+date }, desde:"A", values });
       } else {
         const res = payloadOf(await call("append_values", { spreadsheetId:SHEET_ID, range:"Dias!A1", values }));
         const m = res && res.updates && String(res.updates.updatedRange||"").match(/![A-Z]+(\d+)/);
@@ -1105,12 +1105,11 @@ function deleteFood(f){
   setBusy(1);
   enqueue(async()=>{
     try{
-      const vals = await read("Comidas!A:F");
-      let target = 0;
-      vals.forEach((row,i)=>{ if(!i||!row||!row[0]) return; const g=toFood(row,i); if (fkey(g)===key && (!target || Math.abs(g.row-f.row)<Math.abs(target-f.row))) target=g.row; });
-      if (target){
-        await call("update_spreadsheet", { spreadsheetId:SHEET_ID, requests:[{ deleteDimension:{ range:{ sheetId:COMIDAS_GID, dimension:"ROWS", startIndex:target-1, endIndex:target } } }] });
-      }
+      // Por llave A-E (fecha, hora, comida, kcal, proteína), no por número de fila. Si ya no está, ya estaba borrada.
+      const ll = f.llave || ["'"+f.fecha, f.hora, f.comida, f.kcal, f.prot];
+      try{
+        await call("delete_por_id", { spreadsheetId:SHEET_ID, tab:"Comidas", sheetId:COMIDAS_GID, claves:{ A:ll[0], B:ll[1], C:ll[2], D:ll[3], E:ll[4] } });
+      }catch(e){ if (!/No encontré la fila/.test(String(e && e.message))) throw e; }
       pendingDeletes.delete(key);
       applyComidas(await read("Comidas!A:F"));
     }catch(e){ pendingDeletes.delete(key); writeFailed(e); }

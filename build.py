@@ -36,18 +36,18 @@ SHIM = """<script>
     if (cap !== "mcp") return null;
     var c = load(); if (!c) return null;
     // u = URL completa de un puente (o un id viejo de Apps Script: se ignora, ya no hay atajo directo a Sheets).
-    // Todo va al puente de la casa. update_values se reintenta 2 veces con espera; append_values va UNA sola vez (reintentar podria duplicar la fila);
+    // Todo va al puente de la casa. update_values y update_por_id se reintentan 2 veces con espera; append_values va UNA sola vez (reintentar podria duplicar la fila);
     // si falla se avisa "No se guardó" y no se escribe por ningún otro camino.
     var url = /^https:/.test(c.u) ? c.u : "https://api.jlpog.app/";
     var esperar = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
     return { callTool: async function(srv, tool, input){
       var res, j, body = JSON.stringify({ k:c.k, tool:tool, input:input });
-      var escritura = (tool === "update_values" || tool === "append_values");
-      var intentos = tool === "update_values" ? 3 : 1;
+      var escritura = (tool === "update_values" || tool === "update_por_id" || tool === "append_values" || tool === "delete_por_id");
+      var intentos = (tool === "update_values" || tool === "update_por_id") ? 3 : 1;   // delete_por_id tampoco se reintenta: borraria otra fila igual
       for (var i = 0; i < intentos; i++){
         try{
           // update y get son idempotentes: se cortan a los 15 s. append no lleva corte (un corte tras escribir podria duplicar la fila).
-          res = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, signal: (tool === "update_values" || tool === "get_values") && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+          res = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, signal: (tool === "update_values" || tool === "update_por_id" || tool === "get_values") && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
           j = await res.json(); break;
         }catch(e){
           if (i === intentos - 1) throw { code: escritura ? "write_failed" : "server_unavailable", message:String(e) };
@@ -256,7 +256,6 @@ TEXTOS = {
         ('t.textContent="Hoja al día"', 't.textContent="Al día"'),
         ("se registran en tu hoja con esa fecha", "se registran con esa fecha"),
         ("Sin cuentas en la hoja.", "Sin cuentas todavía."),
-        ('"No encontré ese programado en la hoja."', '"No encontré ese programado."'),
         ('"Pago guardado en tu hoja"', '"Pago guardado"'),
     ],
 }

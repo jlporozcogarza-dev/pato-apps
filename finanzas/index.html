@@ -555,18 +555,18 @@ h1{font-weight:700;letter-spacing:-.035em}
     if (cap !== "mcp") return null;
     var c = load(); if (!c) return null;
     // u = URL completa de un puente (o un id viejo de Apps Script: se ignora, ya no hay atajo directo a Sheets).
-    // Todo va al puente de la casa. update_values se reintenta 2 veces con espera; append_values va UNA sola vez (reintentar podria duplicar la fila);
+    // Todo va al puente de la casa. update_values y update_por_id se reintentan 2 veces con espera; append_values va UNA sola vez (reintentar podria duplicar la fila);
     // si falla se avisa "No se guardó" y no se escribe por ningún otro camino.
     var url = /^https:/.test(c.u) ? c.u : "https://api.jlpog.app/";
     var esperar = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
     return { callTool: async function(srv, tool, input){
       var res, j, body = JSON.stringify({ k:c.k, tool:tool, input:input });
-      var escritura = (tool === "update_values" || tool === "append_values");
-      var intentos = tool === "update_values" ? 3 : 1;
+      var escritura = (tool === "update_values" || tool === "update_por_id" || tool === "append_values" || tool === "delete_por_id");
+      var intentos = (tool === "update_values" || tool === "update_por_id") ? 3 : 1;   // delete_por_id tampoco se reintenta: borraria otra fila igual
       for (var i = 0; i < intentos; i++){
         try{
           // update y get son idempotentes: se cortan a los 15 s. append no lleva corte (un corte tras escribir podria duplicar la fila).
-          res = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, signal: (tool === "update_values" || tool === "get_values") && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+          res = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, signal: (tool === "update_values" || tool === "update_por_id" || tool === "get_values") && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
           j = await res.json(); break;
         }catch(e){
           if (i === intentos - 1) throw { code: escritura ? "write_failed" : "server_unavailable", message:String(e) };
@@ -769,7 +769,7 @@ function applyMovs(values){
     if (!fecha || !isFinite(monto)) return;
     list.push({ fecha, hora:normTime(row[1]), concepto:String(row[2]||"").trim(), cat:canonCat(String(row[3]||"").trim()),
       cuenta:canonAcct(String(row[4]||"").trim()), monto, notas:String(row[6]||"").trim(), origen:String(row[7]||"").trim(),
-      id:String(row[8]||"").trim(), row:i+1 });
+      id:String(row[8]||"").trim(), row:i+1, llave:[row[0],row[1],row[2],row[5]] });
   });
   S.movIds = new Set(list.map(m=>m.id).filter(Boolean));
   const seen = new Set();
@@ -1085,19 +1085,17 @@ function saveBudgets(vals, acum){
     try{
       const cf = await read("Config!A1:G60");
       const names = Object.keys(vals);
-      const col = cf.map((r,i)=>{
-        if (!i) return ["Presupuesto mensual"];
-        const n = r && r[4] ? String(r[4]).trim() : "", hit = n && names.find(k=>strip(k)===strip(n));
-        return [hit ? (vals[hit]==null ? "" : vals[hit]) : (r && r[6]!=null ? r[6] : "")];
-      });
-      await call("update_values", { spreadsheetId:SHEET_ID, range:"Config!G1:G"+col.length, values:col });
+      for (const [i,r] of cf.entries()){   // por nombre de categoría (col E), no por número de fila; solo las que cambian
+        const n = r && r[4] ? String(r[4]).trim() : "", hit = i && n && names.find(k=>strip(k)===strip(n));
+        if (!hit) continue;
+        await call("update_por_id", { spreadsheetId:SHEET_ID, tab:"Config", claves:{ E:r[4] }, desde:"G", values:[[vals[hit]==null ? "" : vals[hit]]] });
+      }
       const keys = [["Presupuestos acumulan", acum ? "Sí" : "No"]];
       if (!prevCfg.presInicio) keys.push(["Inicio de presupuestos", S.cfg.presInicio]);
-      let free = 2; const used = new Set();
       for (const [label, value] of keys){
-        let row = 0; cf.forEach((r,i)=>{ if (i && r && strip(r[0])===strip(label)) row = i+1; });
-        if (!row){ while ((cf[free-1] && cf[free-1][0]) || used.has(free)) free++; row = free; used.add(row); }
-        await call("update_values", { spreadsheetId:SHEET_ID, range:"Config!A"+row+":B"+row, values:[["'"+label, value]] });
+        const ex = cf.find((r,i)=>i && r && strip(r[0])===strip(label));
+        if (ex) await call("update_por_id", { spreadsheetId:SHEET_ID, tab:"Config", claves:{ A:ex[0] }, desde:"A", values:[["'"+label, value]] });
+        else await call("append_values", { spreadsheetId:SHEET_ID, range:"Config!A1", values:[["'"+label, value]] });   // etiqueta nueva: se agrega, no se escribe en un número de fila
       }
       applyConfig(await read("Config!A1:G60"));
       toast("Presupuestos guardados");
@@ -1140,26 +1138,19 @@ function deleteMov(m){
   setBusy(1);
   enqueue(async()=>{
     try{
-      const vals = await read("Movimientos!A:I");
-      const rows = [];
-      targets.forEach(t=>{
-        let best = 0;
-        vals.forEach((r,i)=>{
-          if (!i || !r) return;
-          const id = String(r[8]||"").trim();
-          if (t.id){ if (id===t.id) best = i+1; return; }
-          const g = { fecha:normDate(r[0]), hora:normTime(r[1]), concepto:String(r[2]||"").trim(), monto:num(r[5]) };
-          if (g.fecha && mkey(g)===mkey(t) && (!best || Math.abs(i+1-t.row) < Math.abs(best-t.row))) best = i+1;
-        });
-        if (best && !rows.includes(best)) rows.push(best);
-      });
-      rows.sort((a,b)=>b-a);
-      if (rows.length){
-        await call("update_spreadsheet", { spreadsheetId:SHEET_ID, requests: rows.map(r=>({ deleteDimension:{ range:{ sheetId:MOV_GID, dimension:"ROWS", startIndex:r-1, endIndex:r } } })) });
+      // Por llave, no por número de fila: con id (col I) o, sin id, fecha, hora, concepto y monto (A, B, C, F).
+      let borradas = 0;
+      for (const t of targets){
+        const ll = t.llave || ["'"+t.fecha, t.hora, t.concepto, t.monto];
+        const claves = t.id ? { I:t.id } : { A:ll[0], B:ll[1], C:ll[2], F:ll[3] };
+        try{
+          await call("delete_por_id", { spreadsheetId:SHEET_ID, tab:"Movimientos", sheetId:MOV_GID, claves });
+          borradas++;
+        }catch(e){ if (!/No encontré la fila/.test(String(e && e.message))) throw e; }   // ya no estaba
       }
       keys.forEach(k=>pendingDeletes.delete(k));
       applyMovs(await read("Movimientos!A:I"));
-      toast(rows.length>1 ? "Se borraron los dos movimientos del pago" : "Movimiento borrado");
+      toast(borradas>1 ? "Se borraron los dos movimientos del pago" : "Movimiento borrado");
     }catch(e){ keys.forEach(k=>pendingDeletes.delete(k)); writeFailed(e); }
     finally{ setBusy(-1); render(); refreshSheet(); }
   });
@@ -1669,20 +1660,13 @@ function buildProg(sh, id){
 }
 const slug = s => strip(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,24) || "pago";
 function progRow(d){ return [txt(d.concepto), txt(d.cat), txt(d.cuenta), d.monto==null ? "" : d.monto, d.dia, d.frec==="anual" ? "Anual" : "Mensual", d.desde, d.hasta || "", d.activo ? "Sí" : "No"]; }
-async function progRowNum(id){
-  const vals = await read("Programados!A1:A200");
-  for (let i=1;i<vals.length;i++) if (vals[i] && String(vals[i][0]||"").trim()===id) return i+1;
-  return 0;
-}
 function saveProg(p, d){
   if (S.mode!=="live"){ toast(S.mode==="example" ? "Vista de ejemplo: esto no se guarda." : "Sin conexión con tu base de datos. Toca Reintentar arriba."); return; }
   setBusy(1);
   enqueue(async()=>{
     try{
       if (p){
-        const row = await progRowNum(p.id);
-        if (!row) throw { code:"tool_error", message:"No encontré ese programado." };
-        await call("update_values", { spreadsheetId:SHEET_ID, range:"Programados!B"+row+":J"+row, values:[progRow(d)] });
+        await call("update_por_id", { spreadsheetId:SHEET_ID, tab:"Programados", claves:{ A:p.id }, desde:"B", values:[progRow(d)] });
       } else {
         const id = slug(d.concepto) + "-" + Math.random().toString(36).slice(2,6);
         await call("append_values", { spreadsheetId:SHEET_ID, range:"Programados!A1", values:[["'"+id].concat(progRow(d), ["'Agregado desde la app", PROG_FORMULA])] });
@@ -1698,8 +1682,9 @@ function deleteProg(p){
   setBusy(1);
   enqueue(async()=>{
     try{
-      const row = await progRowNum(p.id);
-      if (row) await call("update_spreadsheet", { spreadsheetId:SHEET_ID, requests:[{ deleteDimension:{ range:{ sheetId:PROG_GID, dimension:"ROWS", startIndex:row-1, endIndex:row } } }] });
+      try{
+        await call("delete_por_id", { spreadsheetId:SHEET_ID, tab:"Programados", sheetId:PROG_GID, claves:{ A:p.id } });
+      }catch(e){ if (!/No encontré la fila/.test(String(e && e.message))) throw e; }   // ya no estaba
       applyProgs(await read("Programados!A1:L200"));
       toast("Programado borrado. Los cobros que ya se hicieron se quedan.");
     }catch(e){ writeFailed(e); }
@@ -1713,9 +1698,7 @@ function omitMov(m){
   setBusy(1);
   enqueue(async()=>{
     try{
-      const vals = await read("Movimientos!A:I");
-      let row = 0; vals.forEach((r,i)=>{ if (i && r && String(r[8]||"").trim()===m.id) row = i+1; });
-      if (row) await call("update_values", { spreadsheetId:SHEET_ID, range:"Movimientos!F"+row+":G"+row, values:[[0, "'Omitido"]] });
+      if (m.id) await call("update_por_id", { spreadsheetId:SHEET_ID, tab:"Movimientos", claves:{ I:m.id }, desde:"F", values:[[0, "'Omitido"]] });
       applyMovs(await read("Movimientos!A:I"));
       toast("Cobro omitido");
     }catch(e){ writeFailed(e); }
