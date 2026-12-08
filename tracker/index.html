@@ -224,6 +224,18 @@ button.row:active{background:var(--surface-2)}
 .ic svg{width:21px;height:21px}
 .rt{display:flex;flex-direction:column;min-width:0}
 .rtitle{font-weight:600;font-size:16px}
+.rtitle .ib{display:inline-grid;place-items:center;width:32px;height:32px;margin:-8px 0 -8px 2px;vertical-align:middle;border-radius:50%;font-size:15px;line-height:1;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.rtitle .ib span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-family:var(--font-display);font-weight:700;font-size:12px;font-style:italic}
+.rtitle .ib[aria-expanded="true"]{color:var(--fg)}
+.tip{padding:11px 14px 13px 68px;font-size:13.5px;line-height:1.4;color:var(--fg);background:var(--surface-2);border-bottom:1px solid var(--line)}
+.tip b{font-family:var(--font-display)}
+.phelp{margin-top:10px;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.phelp>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.phelp>summary::-webkit-details-marker{display:none}
+.phelp>summary::after{content:"+";margin-left:auto;font-size:18px;color:var(--faint)}
+.phelp[open]>summary::after{content:"2"}
+.phelp .pl{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.phelp .pl b{display:block;color:var(--fg);font-family:var(--font-display);font-weight:600}
 .rsub{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rsub.todo{color:var(--faint)}
 .rp{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
@@ -544,6 +556,7 @@ h1{font-weight:700;letter-spacing:-.035em}
   <section aria-label="Registrar" style="order:3">
     <h2 class="sec-title">Registrar</h2>
     <div class="rows" id="rows"></div>
+    <details class="phelp" id="phelp"><summary>¿Cómo se ganan los puntos?</summary><div class="pl" id="phelpBody"></div></details>
   </section>
 
   <section class="wcard" id="whoopCard" aria-label="Datos de WHOOP del día" hidden style="order:6"></section>
@@ -1299,6 +1312,28 @@ function exText(r){
   if (r.cardio && r.cardio.length) parts.push(r.cardio.join(" + "));
   return parts.join(" · ");
 }
+// Texto de las reglas de dormir, despertar y sueño: sale de RULES, no se escribe a mano.
+const hora12 = m => { const h=Math.floor(m/60)%24, mi=m%60; return ((h%12)||12)+":"+pad(mi)+(h>=12?" pm":" am"); };
+const horasTxt = h => h+" h";
+function reglaTxt(k){
+  const r = RULES[k];
+  if (k==="sueno") return [
+    ["2 pts","con "+horasTxt(r.normal)+" o más"],
+    ["1 pt","de "+horasTxt(r.minimo)+" a menos de "+horasTxt(r.normal)],
+    ["0","con menos de "+horasTxt(r.minimo)]];
+  return [
+    ["2 pts","de "+hora12(r.normal[0])+" a "+hora12(r.normal[1])],
+    ["1 pt","de "+hora12(r.minimo[0])+" a "+hora12(r.minimo[1])],
+    ["0","fuera de eso"]];
+}
+const REGLA_T = { dormir:"Dormir", despertar:"Despertar", sueno:"Sueño" };
+const reglaLinea = k => reglaTxt(k).map(x=>x[0]==="0" ? "0 "+x[1] : x[0]+" "+x[1]).join(" · ");
+let tipOpen = null;
+function renderPointsHelp(){
+  const el = $("phelpBody"); if (!el) return;
+  el.innerHTML = ["dormir","despertar","sueno"].map(k=>'<div><b>'+REGLA_T[k]+'</b>'+esc(reglaLinea(k))+'</div>').join("")
+    + '<div>Cada una vale máximo '+CMAX.dormir+' pts. Se llenan solas con WHOOP.</div>';
+}
 function renderRows(){
   const e = evalDay(S.selected), r = e.r, today = todayStr(), isToday = S.selected===today;
   // Días pasados: todo lo no ganado ya se perdió. Hoy: solo dormir, despertar y sueño quedan cerrados al registrarse;
@@ -1337,10 +1372,12 @@ function renderRows(){
       : '<button class="'+cls+'" data-open="'+x.k+'" style="--c:var('+x.c+')">';
     return open
       + '<span class="ic">'+ICON[x.k]+'</span>'
-      + '<span class="rt"><span class="rtitle">'+x.t+'</span><span class="rsub'+(x.sub?"":" todo")+'">'+esc(x.sub||x.todo)+'</span></span>'
+      + '<span class="rt"><span class="rtitle">'+x.t+(x.info ? '<button class="ib" data-tip="'+x.k+'" aria-label="Cómo se ganan los puntos de '+x.t+'" aria-expanded="'+(tipOpen===x.k)+'"><span>i</span></button>' : '')+'</span><span class="rsub'+(x.sub?"":" todo")+'">'+esc(x.sub||x.todo)+'</span></span>'
       + '<span class="rp"><span class="rpts"><b>'+got+'</b>/'+max+'</span><span class="segs">'+segs(x.parts)+'</span></span>'
-      + (x.info ? '</div>' : '</button>');
+      + (x.info ? '</div>' : '</button>')
+      + (x.info && tipOpen===x.k ? '<div class="tip"><b>'+REGLA_T[x.k]+':</b> '+esc(reglaLinea(x.k))+'</div>' : '');
   }).join("");
+  renderPointsHelp();
 }
 // Días antes de empezar el tracker: se muestra el recovery de WHOOP en lugar del puntaje.
 function histRec(d){ const w = S.whoop[d]; return (w && w.rec!=null && (!S.start || d < S.start)) ? Math.round(w.rec) : null; }
@@ -1929,6 +1966,7 @@ document.addEventListener("click", ev=>{
     if (act && sheetState && sheetState[act]) return sheetState[act]();
     return;
   }
+  if (t.dataset.tip){ tipOpen = tipOpen===t.dataset.tip ? null : t.dataset.tip; return renderRows(); }
   if (t.dataset.open) return openSheet(t.dataset.open);
   if (t.dataset.toggle==="skin") return toggleSkin();
   if (t.dataset.date) return select(t.dataset.date);
