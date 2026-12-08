@@ -1613,13 +1613,17 @@ const lsPoner = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }ca
 let TAR = lsLeer(LST, null), colaT = lsLeer(LSTC, []), tarPintado = "", tarOcupado = 0, verTodasHechas = false, enviando = false;
 const sinApostrofo = v => String(v ?? "").replace(/^'/, "").trim();
 const ahoraTxt = () => new Date().toLocaleString("sv-SE", { hour12:false }).slice(0, 16); // "2026-11-16 11:40"
-/* Mismo puente que el resto de JLP; si el server no contesta y el link trae el id de Apps Script, va directo a Apps Script. */
+/* Mismo puente que el resto de JLP. Sin atajo directo a Apps Script: las escrituras se reintentan 2 veces contra el puente
+   y, si siguen fallando, el cambio se queda en la cola del teléfono (enviarCola) y se avisa. */
+const esperarT = ms => new Promise(r => setTimeout(r, ms));
 async function apiT(c, tool, input){
-  try{ return await api(c, tool, input); }
-  catch(e){
-    if (!/^[\w-]{25,}$/.test(c.u || "")) throw e;
-    const r = await fetch("https://script.google.com/macros/s/" + encodeURIComponent(c.u) + "/exec", { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify({ k:c.k, tool, input }) });
-    const j = await r.json(); if (j.error) throw new Error(j.error); return j.result;
+  const escritura = tool === "update_values" || tool === "append_values";
+  for (let i = 0; ; i++){
+    try{ return await api(c, tool, input); }
+    catch(e){
+      if (!escritura || i >= 2 || (e && e.message && !(e instanceof TypeError))) throw e;   // solo se reintenta si no hubo respuesta del puente
+      await esperarT(1500 * (i + 1));
+    }
   }
 }
 function leerTareas(filas){
@@ -1758,7 +1762,9 @@ async function enviarCola(c){
       if (colaT[0] === op) colaT.shift(); // si la borraron del Sheet, el cambio ya no aplica
       lsPoner(LSTC, colaT); lsPoner(LST, TAR);
     }
-  }catch(e){ /* sin conexión: se queda en la cola y se reintenta en la siguiente actualización */ }
+  }catch(e){   // sin conexión: se queda en la cola (no se pierde) y se reintenta en la siguiente actualización
+    aviso("No se guardó, reintenta. Tu cambio sigue en el teléfono.");
+  }
   enviando = false;
 }
 function encolar(op){

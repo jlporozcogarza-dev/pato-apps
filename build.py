@@ -35,19 +35,24 @@ SHIM = """<script>
   window.claude = { jlp: true, use: async function(cap){
     if (cap !== "mcp") return null;
     var c = load(); if (!c) return null;
-    // u = URL completa de un puente, o id de Apps Script. Con id: primero el server de la casa (rápido) y,
-    // si no contesta, Apps Script directo. Solo se reintenta lo que no duplica datos (leer y sobrescribir).
-    var gas = "https://script.google.com/macros/s/" + encodeURIComponent(c.u) + "/exec";
-    var server = ["https://api.jlpog.app/"];
-    var urls = /^https:/.test(c.u) ? [c.u] : server.concat([gas]);
+    // u = URL completa de un puente (o un id viejo de Apps Script: se ignora, ya no hay atajo directo a Sheets).
+    // Todo va al puente de la casa. Las escrituras (update_values / append_values) se reintentan 2 veces con espera;
+    // si siguen fallando se avisa "No se guardó" y no se escribe por ningún otro camino.
+    var url = /^https:/.test(c.u) ? c.u : "https://api.jlpog.app/";
+    var esperar = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
     return { callTool: async function(srv, tool, input){
       var res, j, body = JSON.stringify({ k:c.k, tool:tool, input:input });
-      var lista = (tool === "get_values" || tool === "update_values" || /^https:/.test(c.u)) ? urls : server;
-      for (var i = 0; i < lista.length; i++){
+      var escritura = (tool === "update_values" || tool === "append_values");
+      var intentos = escritura ? 3 : 1;
+      for (var i = 0; i < intentos; i++){
         try{
-          res = await fetch(lista[i], { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, signal: i < lista.length - 1 && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+          // update es idempotente: se corta a los 15 s y se reintenta. append no lleva corte (reintentar tras un corte podria duplicar la fila).
+          res = await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body, signal: tool === "update_values" && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
           j = await res.json(); break;
-        }catch(e){ if (i === lista.length - 1) throw { code:"server_unavailable", message:String(e) }; }
+        }catch(e){
+          if (i === intentos - 1) throw { code: escritura ? "write_failed" : "server_unavailable", message:String(e) };
+          await esperar(1500 * (i + 1));
+        }
       }
       if (j.error) throw { code:"tool_error", message:j.error };
       return { payload:j.result };
