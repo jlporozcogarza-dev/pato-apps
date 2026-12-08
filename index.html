@@ -1613,11 +1613,11 @@ const lsPoner = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }ca
 let TAR = lsLeer(LST, null), colaT = lsLeer(LSTC, []), tarPintado = "", tarOcupado = 0, verTodasHechas = false, enviando = false;
 const sinApostrofo = v => String(v ?? "").replace(/^'/, "").trim();
 const ahoraTxt = () => new Date().toLocaleString("sv-SE", { hour12:false }).slice(0, 16); // "2026-11-16 11:40"
-/* Mismo puente que el resto de JLP. Sin atajo directo a Apps Script: las escrituras se reintentan 2 veces contra el puente
-   y, si siguen fallando, el cambio se queda en la cola del teléfono (enviarCola) y se avisa. */
+/* Mismo puente que el resto de JLP. Sin atajo directo a Apps Script: update_values se reintenta 2 veces contra el puente
+   (append_values nunca, para no duplicar filas) y, si falla, el cambio se queda en la cola del teléfono (enviarCola) y se avisa. */
 const esperarT = ms => new Promise(r => setTimeout(r, ms));
 async function apiT(c, tool, input){
-  const escritura = tool === "update_values" || tool === "append_values";
+  const escritura = tool === "update_values";   // append_values no se reintenta: podria duplicar la fila
   for (let i = 0; ; i++){
     try{ return await api(c, tool, input); }
     catch(e){
@@ -1745,7 +1745,9 @@ async function enviarCola(c){
       const op = colaT[0], tipo = tipoOp(op);
       if (tipo === "nueva"){
         const t = op.tarea;
-        await apiT(c, "append_values", { spreadsheetId:TRACKER, range:HOJA_T + "!A:J",
+        // Si un intento anterior sí escribió pero no llegó la respuesta, el id ya está en la hoja: no se vuelve a agregar.
+        const hay = ((await apiT(c, "get_values", { spreadsheetId:TRACKER, range:HOJA_T + "!A:A" })).values || []).some(r => sinApostrofo(r[0]) === t.id);
+        if (!hay) await apiT(c, "append_values", { spreadsheetId:TRACKER, range:HOJA_T + "!A:J",
           values:[[t.id, t.t, t.det, t.nv, t.tiempo || "", "", "pendiente", "", "'" + ahoraTxt(), t.fecha ? "'" + t.fecha : ""]] });
         if (TAR && !TAR.some(x => x.id === t.id)) TAR.push({ ...t });
       } else {
