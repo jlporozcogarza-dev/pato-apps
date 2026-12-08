@@ -1063,7 +1063,7 @@ input[type=checkbox]{accent-color:var(--c10)}
   <div class="asa" aria-hidden="true"></div>
   <button class="cerrar-hoja" data-cerrar-hoja aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="uniTitulo"></h2>
-  <p class="sub">Cambia lo que esté mal. Fede lo corrige en tu hoja Inquilinos.</p>
+  <p class="sub">Cambia lo que esté mal. Se guarda en tu hoja Inquilinos.</p>
   <div class="uni-form">
     <label>Estado<select id="uniEstadoSel"><option value="rentado">Rentado</option><option value="libre">Disponible</option><option value="duda">Por confirmar</option></select></label>
     <label>Inquilino<input id="uniInq" maxlength="120" autocomplete="off"></label>
@@ -1370,7 +1370,7 @@ function eventosDe(dia){ // los de todo el día cuentan en cada día que abarcan
   return evConLocal((AG && AG.eventos) || []).filter(e => verCat(catEvento(e))).filter(e => e.dia ? e.i.slice(0, 10) <= dia && dia < e.f.slice(0, 10) : e.i.slice(0, 10) === dia)
     .sort((a, b) => (a.dia ? "" : a.i).localeCompare(b.dia ? "" : b.i));
 }
-/* Pendientes de Condotec editables: tocar uno → Hecho, cambiar el texto o la fecha. Lo hace Fede en la hoja Inquilinos (conector de Google Sheets);
+/* Pendientes de Condotec editables: tocar uno → Hecho, cambiar el texto o la fecha. Lo escribe el server en la hoja Inquilinos (por el puente);
    mientras llega, el cambio se ve en el teléfono (jlp-pend-cambios) y se olvida cuando el server ya lo trae o a los 2 días. */
 const LSPE = "jlp-pend-cambios";
 let cambiosPend = (() => { try{ return JSON.parse(localStorage.getItem(LSPE) || "{}") || {}; }catch(e){ return {}; } })(), pendSel = null;
@@ -1397,7 +1397,7 @@ const pendCambio = () => $("pendTexto").value.trim() !== pendSel.texto || $("pen
 $("pendTexto").addEventListener("input", () => $("pendGuardar").disabled = !pendCambio());
 $("pendFecha").addEventListener("change", () => $("pendGuardar").disabled = !pendCambio());
 const dma = f => f ? f.slice(8) + "/" + f.slice(5, 7) + "/" + f.slice(0, 4) : "";
-/* Instantáneo: el cambio se ve al momento y se manda por detrás (WhatsApp → server; hoja → Fede). Solo si falla avisa y regresa. */
+/* Instantáneo: el cambio se ve al momento y se manda por detrás (WhatsApp → server; hoja → server por el puente). Solo si falla avisa y regresa. */
 function mandarPend(hecho, pIn){
   const p = pIn || pendSel, c = cfg(); if (!p || !c) return;
   if (p.estado === "WhatsApp"){ // sale de tus chats (pato-server), no de la hoja de Inquilinos: solo se puede cerrar
@@ -1409,21 +1409,18 @@ function mandarPend(hecho, pIn){
     api(c, "wa_hecho", { id:String(p.n).slice(1) }).catch(err => { AG.pendientes = antes; pintarAgenda(); aviso("No se pudo cerrar: " + err.message); });
     return;
   }
-  const texto = pIn ? p.texto : $("pendTexto").value.trim(), fecha = pIn ? (p.fecha || "") : $("pendFecha").value, cambios = [];
-  if (!hecho){
-    if (texto && texto !== p.texto) cambios.push(`la columna Pendiente a "${texto}"`);
-    if (fecha !== (p.fecha || "")) cambios.push(fecha ? `la Fecha límite a ${dma(fecha)}` : "deja la Fecha límite vacía");
-    if (!cambios.length) return;
-  }
-  const orden = `Condotec · en la hoja Inquilinos Condotec, pestaña Pendientes, el renglón # ${p.n} ("${p.texto}"): ` +
-    (hecho ? `márcalo como Hecho (columna Estado = Hecho) y anota en Notas que se cerró hoy desde la app.` : `cambia ${cambios.join(" y ")}.`) +
-    ` Usa el conector de Google Sheets (en el server es solo lectura). Antes de escribir, lee el renglón para no pisar otro.`;
+  const texto = pIn ? p.texto : $("pendTexto").value.trim(), fecha = pIn ? (p.fecha || "") : $("pendFecha").value;
+  const cTexto = !hecho && !!texto && texto !== p.texto, cFecha = !hecho && fecha !== (p.fecha || "");
+  if (!hecho && !cTexto && !cFecha) return;
+  const orden = { accion:"pendiente", n:p.n, texto_actual:p.texto, hecho:!!hecho };
+  if (cTexto) orden.texto = texto;
+  if (cFecha) orden.fecha = fecha;
   const antes = cambiosPend[p.n];
   cambiosPend[p.n] = hecho ? { hecho:true, t:Date.now() } : { texto:texto !== p.texto ? texto : undefined, fecha:fecha !== (p.fecha || "") ? fecha : undefined, t:Date.now() };
   guardarPE(); cerrarHojas(); pintarAgenda(); if (navigator.vibrate) navigator.vibrate(12);
-  api(c, "fede_orden", { texto:orden }).catch(err => {
+  api(c, "condotec", orden).catch(err => {
     if (antes) cambiosPend[p.n] = antes; else delete cambiosPend[p.n];
-    guardarPE(); pintarAgenda(); aviso("No llegó a Fede: " + err.message);
+    guardarPE(); pintarAgenda(); aviso("No se guardó: " + err.message);
   });
 }
 $("pendHecho").onclick = () => mandarPend(true);
@@ -2062,7 +2059,7 @@ $("depaCuerpo").addEventListener("click", e => {
   const ok = e.target.closest("[data-uni-ok]"); if (ok){ cerrarHojas(); return confirmarUni(ok.dataset.uniOk); }
   const cam = e.target.closest("[data-uni-cambiar]"); if (cam){ cerrarHojas(); return setTimeout(() => abrirUni(cam.dataset.uniCambiar), 250); }
 });
-/* Confirmar o cambiar la info de un depa: lo hace Fede en Inquilinos › Depas (conector de Google Sheets); mientras, se ve en el teléfono
+/* Confirmar o cambiar la info de un depa: lo escribe el server en Inquilinos › Depas (por el puente); mientras, se ve en el teléfono
    (jlp-uni-cambios) y se olvida cuando el server ya lo trae o a los 2 días. */
 const LSUC = "jlp-uni-cambios";
 let cambiosUni = (() => { try{ return JSON.parse(localStorage.getItem(LSUC) || "{}") || {}; }catch(e){ return {}; } })(), uniEdit = null;
@@ -2090,30 +2087,27 @@ function abrirUni(d){
 }
 async function confirmarUni(d){
   const x = aplicarUni((PANEL && PANEL.unidades) || []).find(v => v.d === d), c = cfg(); if (!x || !c) return;
-  const orden = `Condotec · ${d}: Pato confirma que la información está bien (inquilino: ${(x.q || []).join(" y ") || "ninguno"}, renta ${x.r ? pesos(x.r) : "sin dato"}, contrato hasta ${x.s ? dma(x.s) : "sin fecha"}). ` +
-    `En la hoja Inquilinos Condotec, pestaña Depas, cambia el Estado de ese depa a "Rentado" y quita de Notas/Necesidades lo que decía que había que confirmarlo. Usa el conector de Google Sheets (en el server es solo lectura).`;
   cambiosUni[d] = { e:"rentado", t:Date.now() }; guardarUC(); pintarPanel(PANEL, true);
-  try{ await api(c, "fede_orden", { texto:orden }); if (navigator.vibrate) navigator.vibrate(12); }
-  catch(err){ delete cambiosUni[d]; guardarUC(); pintarPanel(PANEL, true); alert("No llegó a Fede: " + err.message); }
+  try{ await api(c, "condotec", { accion:"depa_confirmar", depa:d }); if (navigator.vibrate) navigator.vibrate(12); }
+  catch(err){ delete cambiosUni[d]; guardarUC(); pintarPanel(PANEL, true); alert("No se guardó: " + err.message); }
 }
 async function guardarUni(){
   const u = uniEdit, c = cfg(); if (!u || !c) return;
   const e = $("uniEstadoSel").value, q = $("uniInq").value.trim(), r = parseFloat($("uniRenta").value.replace(/[^0-9.]/g, "")) || 0, s = $("uniHasta").value, nota = $("uniNota").value.trim();
-  const cs = [], cambio = { t:Date.now() };
-  if (e !== u.e && !(e === "rentado" && ["vence", "vencido"].includes(u.e))){ cs.push(`Estado a "${ESTADO_HOJA[e]}"`); cambio.e = e; }
-  if (q !== (u.q || []).join(" y ")){ cs.push(q ? `Inquilino a "${q}"` : "deja Inquilino vacío"); cambio.q = q; }
-  if (r !== (u.r || 0)){ cs.push(`Renta mensual a ${r}`); cambio.r = r; }
-  if (s !== (u.s || "")){ cs.push(s ? `Salida a ${dma(s)}` : "deja Salida vacía"); cambio.s = s; }
-  if (nota) cs.push(`agrega a Notas: "${nota}" (con la fecha de hoy)`);
+  const cs = [], cambio = { t:Date.now() }, orden = { accion:"depa", depa:u.d };
+  if (e !== u.e && !(e === "rentado" && ["vence", "vencido"].includes(u.e))){ cs.push("e"); cambio.e = e; orden.estado = ESTADO_HOJA[e]; }
+  if (q !== (u.q || []).join(" y ")){ cs.push("q"); cambio.q = q; orden.inquilino = q; }
+  if (r !== (u.r || 0)){ cs.push("r"); cambio.r = r; orden.renta = r || ""; }
+  if (s !== (u.s || "")){ cs.push("s"); cambio.s = s; orden.salida = s; }
+  if (nota){ cs.push("nota"); orden.nota = nota; }
   if (!cs.length){ $("uniMsg").textContent = "No cambiaste nada."; return; }
-  const orden = `Condotec · en la hoja Inquilinos Condotec, pestaña Depas, renglón de ${u.d}: ${cs.join("; ")}. Usa el conector de Google Sheets (en el server es solo lectura). Antes de escribir, lee el renglón para no pisar otro.`;
-  $("uniGuardar").disabled = true; $("uniMsg").textContent = "Enviando a Fede…";
+  $("uniGuardar").disabled = true; $("uniMsg").textContent = "Guardando…";
   try{
-    await api(c, "fede_orden", { texto:orden });
+    await api(c, "condotec", orden);
     cambiosUni[u.d] = cambio; guardarUC();
-    $("uniMsg").textContent = "Listo: Fede lo cambia en la hoja."; if (navigator.vibrate) navigator.vibrate(12);
+    $("uniMsg").textContent = "Listo: guardado en la hoja."; if (navigator.vibrate) navigator.vibrate(12);
     setTimeout(() => { cerrarHojas(); pintarPanel(PANEL, true); }, 900);
-  }catch(err){ $("uniMsg").textContent = "No llegó a Fede: " + err.message; }
+  }catch(err){ $("uniMsg").textContent = "No se guardó: " + err.message; }
   finally{ $("uniGuardar").disabled = false; }
 }
 $("uniGuardar").onclick = guardarUni;
@@ -2146,7 +2140,7 @@ function pintarPanel(p, forzar){
   $("panelCuerpo").innerHTML = h;
   colocarCC();
 }
-/* Atención: tocar un renglón → escribir qué pasó → "Actualizar" o "Resuelto". Lo hace Fede en la hoja Inquilinos (conector de Google Sheets).
+/* Atención: tocar un renglón → escribir qué pasó → "Actualizar" o "Resuelto". Se anota como nota fechada en la hoja Inquilinos (el server la escribe por el puente).
    "Resuelto" lo quita de la lista al momento (se recuerda en el teléfono hasta que el server deje de mandarlo). */
 const LSATR = "jlp-atencion-resueltos", claveAt = r => r.texto + "|" + (r.detalle || "");
 let resueltos = lsLeer(LSATR, {}), atSel = null;
@@ -2159,20 +2153,14 @@ function abrirAt(clave){
 $("atDesc").addEventListener("input", () => { $("atActualizar").disabled = !$("atDesc").value.trim(); });
 async function mandarAt(resuelto){
   const r = atSel, desc = $("atDesc").value.trim(), c = cfg(); if (!r || !c) return;
-  const que = `${r.texto}${r.detalle ? " (" + r.detalle + ")" : ""}`;
-  const texto = resuelto
-    ? `Condotec · ${que}: ya quedó RESUELTO${desc ? `. Lo que pasó: "${desc}"` : ""}. Actualiza la hoja Inquilinos Condotec con el conector de Google Sheets (en el server es solo lectura) ` +
-      `para que ya no salga en Atención: quita lo resuelto de "Necesidades abiertas" en Depas o marca el pendiente como Hecho, y anota en Notas lo que pasó con la fecha de hoy.`
-    : `Condotec · ${que}. Actualización de Pato: "${desc}". Actualiza la hoja Inquilinos Condotec con el conector de Google Sheets (en el server es solo lectura): ` +
-      `cambia el estado, las necesidades abiertas o las notas de ese depa (y Pendientes si aplica) según esto, con la fecha de hoy.`;
-  $("atActualizar").disabled = $("atResuelto").disabled = true; $("atEstado").textContent = "Enviando a Fede…";
+  $("atActualizar").disabled = $("atResuelto").disabled = true; $("atEstado").textContent = "Guardando…";
   try{
-    await api(c, "fede_orden", { texto });
+    await api(c, "condotec", { accion:"atencion", depa:r.depa || String(r.texto).split(" · ")[0], texto:desc || (resuelto ? "Resuelto" : ""), resuelto:!!resuelto });
     if (resuelto){ resueltos[claveAt(r)] = Date.now(); lsPoner(LSATR, resueltos); }
-    $("atEstado").textContent = resuelto ? "Listo: Fede lo marca como resuelto en la hoja." : "Listo: Fede lo actualiza en la hoja.";
+    $("atEstado").textContent = resuelto ? "Listo: quedó anotado como resuelto en la hoja." : "Listo: quedó anotado en la hoja.";
     if (navigator.vibrate) navigator.vibrate(12);
     setTimeout(() => { cerrarHojas(); if (resuelto && PANEL) pintarPanel(PANEL, true); }, 900);
-  }catch(err){ $("atEstado").textContent = "No llegó a Fede: " + err.message; }
+  }catch(err){ $("atEstado").textContent = "No se guardó: " + err.message; }
   finally{ $("atResuelto").disabled = false; $("atActualizar").disabled = !$("atDesc").value.trim(); }
 }
 $("atActualizar").onclick = () => mandarAt(false);
