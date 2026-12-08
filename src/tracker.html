@@ -500,7 +500,7 @@ const COMIDAS_GID = 1;
 const RULES = {
   // Minutos desde medianoche. Dormir usa "minutos de noche": después de medianoche se suma 24 h.
   dormir:    { normal:[21*60+30, 23*60], minimo:[23*60, 24*60+30], txt:["9:30 – 11:00 PM","11:00 PM – 12:30 AM"] },
-  despertar: { normal:[5*60+30, 6*60+30], minimo:[6*60+30, 7*60+30], txt:["5:30 – 6:30 AM","6:30 – 7:30 AM"] },
+  despertar: { normal:[6*60, 8*60+15], minimo:[8*60+15, 10*60], txt:["6:00 – 8:15 AM","8:15 – 10:00 AM"] },  // 7 dic
   // 2 pts dentro de normal; 1 pt entre low y normal o entre normal y high; 0 fuera.
   kcal: { normal:[2000, 2300], low:1700, high:2600 }, // solo si WHOOP aún no trae lo quemado
   // Meta de comida = balance del día (comido − quemado según WHOOP): déficit de 300 kcal o más = 2 pts; déficit de 0 a 299 = 1 pt; superávit = 0.
