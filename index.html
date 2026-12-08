@@ -2727,7 +2727,13 @@ var gbCargar;
   let pregunta = null, verId = 0, sondeo = 0, LISTA = [];
   const fmt = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(x).padStart(2, "0"); };
-  const estado = t => { $("gbEstado").textContent = t; };
+  const estado = t => { $("gbEstado").textContent = t; $("gbEstado").style.color = ""; };
+  const MSG_MUDO = "No te estoy oyendo. Desconecta el Bluetooth (bocina, AirPods, carro) o sal de la llamada.";
+  function avisoMudo(){   // rojo; la vibración se repite máx. 1 vez por minuto
+    if (!G) return;
+    $("gbEstado").textContent = MSG_MUDO; $("gbEstado").style.color = "#ff5a5a";
+    if (!G.vibro || Date.now() - G.vibro > 60000){ G.vibro = Date.now(); try{ navigator.vibrate?.(400); }catch(e){} }
+  }
   const mimeOk = () => ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
   const usados = () => { try{ return JSON.parse(localStorage.getItem(LSPRES) || "[]"); }catch(e){ return []; } };
   function chips(){
@@ -2759,17 +2765,33 @@ var gbCargar;
     try{ try{ if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; }catch(e){}
       st = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:true, autoGainControl:true } }); }
     catch(e){ return estado("Necesito permiso del micrófono."); }
+    // Con una bocina Bluetooth conectada iOS puede darle a Safari ese micrófono (silencio): se prefiere el del iPhone.
+    try{
+      const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+      const own = ds.find(d => /iphone|built-?in|integrado/i.test(d.label));
+      const actual = st.getAudioTracks()[0] && st.getAudioTracks()[0].getSettings().deviceId;
+      if (own && own.deviceId && own.deviceId !== actual){
+        try{ const st2 = await navigator.mediaDevices.getUserMedia({ audio:{ deviceId:{ exact:own.deviceId }, echoCancellation:false, noiseSuppression:true, autoGainControl:true } });
+          st.getTracks().forEach(t => t.stop()); st = st2; }catch(e){}
+      }
+    }catch(e){}
     G = { id:0, n:0, st, t0:Date.now(), cola:[], subiendo:false, parar:false, textos:[] };
     $("gbBoton").classList.add("on"); $("gbBoton").setAttribute("aria-label", "Terminar grabación");
     $("gbVivo").hidden = false; $("gbVivo").innerHTML = '<p class="gb-esp">Escuchando… el texto sale cada ~15 s.</p>';
     if (navigator.vibrate) navigator.vibrate(15);
+    const pista = st.getAudioTracks()[0];
+    if (pista){ pista.onmute = () => { if (G && G.st === st){ G.mudo = true; avisoMudo(); } }; pista.onended = () => { if (G && G.st === st){ G.mudo = true; avisoMudo(); } }; }
     try{ G.wake = await navigator.wakeLock.request("screen"); }catch(e){}
     // nivel del micrófono en el botón
     try{ const ac = G.ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 512;
       ac.createMediaStreamSource(st).connect(an); const buf = new Uint8Array(512);
       G.vig = setInterval(() => { an.getByteTimeDomainData(buf); let x = 0; for (const v of buf) x += (v - 128) ** 2;
         $("gbBoton").style.setProperty("--nv", Math.min(1, Math.sqrt(x / 512) / 128 * 6).toFixed(2));
-        $("gbReloj").textContent = fmt(Date.now() - G.t0); }, 120); }catch(e){}
+        $("gbReloj").textContent = fmt(Date.now() - G.t0);
+        const rms = Math.sqrt(x / 512) / 128, ahora = Date.now();   // misma escala del medidor; 0.0006 ≈ -65 dB
+        if (rms >= 0.0006){ G.bajoDesde = 0; if (G.mudo && !(pista && (pista.muted || pista.readyState === "ended"))){ G.mudo = false; estado("Grabando · " + (G.id ? "transcribiendo en vivo" : "sin conexión, se sube al rato")); } }
+        else { if (!G.bajoDesde) G.bajoDesde = ahora; if (ahora - G.bajoDesde > 30000) G.mudo = true; }
+        if (G.mudo) avisoMudo(); }, 120); }catch(e){}
     const pr = ctx();
     if (pr.presentes){ const u = [...new Set([...pr.presentes.split(",").map(x => x.trim()).filter(Boolean), ...usados()])].slice(0, 10); try{ localStorage.setItem(LSPRES, JSON.stringify(u)); }catch(e){} }
     try{ G.id = (await api(c, "grab_nueva", { ...pr, pregunta_id:pregunta && pregunta.id, pregunta:pregunta && pregunta.texto })).id; }
@@ -2894,7 +2916,8 @@ var gbCargar;
         (r.dialogo && r.dialogo.length ? `<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--c10);font-size:14px">Transcripción (${r.dialogo.length} turnos)</summary><div class="gb-dlg" style="margin-top:10px">` +
           r.dialogo.map(d => `<p><b style="color:${color(d.quien || "?")}">${esc(d.quien || "?")}</b>${esc(d.texto || "")}</p>`).join("") + `</div></details>` : "");
     } else if (v.estado === "error"){
-      h += `<p class="gb-res">No se pudo terminar: ${esc(v.error || "error")}. Se reintenta solo.</p>`;
+      const mudo = /micr[oó]fono/i.test(v.error || "");
+      h += `<p class="gb-res" style="color:#ff5a5a">${mudo ? esc(v.error) : "No se pudo terminar: " + esc(v.error || "error") + "."} El audio quedó guardado.</p>`;
     } else {
       const t = (v.vivo || []).filter(x => x.texto).map(x => `<p>${esc(x.texto)}</p>`).join("");
       h += `<p class="gb-res">${v.estado === "grabando" ? "Grabando…" : "La compu está armando el diálogo y el resumen…"}${v.laptop ? "" : " (la compu no contesta; se hace cuando prenda)"}</p>` +
