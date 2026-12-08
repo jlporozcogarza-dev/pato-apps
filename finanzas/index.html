@@ -769,7 +769,7 @@ function applyMovs(values){
     if (!fecha || !isFinite(monto)) return;
     list.push({ fecha, hora:normTime(row[1]), concepto:String(row[2]||"").trim(), cat:canonCat(String(row[3]||"").trim()),
       cuenta:canonAcct(String(row[4]||"").trim()), monto, notas:String(row[6]||"").trim(), origen:String(row[7]||"").trim(),
-      id:String(row[8]||"").trim(), row:i+1, llave:[row[0],row[1],row[2],row[5]] });
+      id:String(row[8]||"").trim(), row:i+1, llave:[row[0],row[1],row[2],row[3],row[4],row[5]] });
   });
   S.movIds = new Set(list.map(m=>m.id).filter(Boolean));
   const seen = new Set();
@@ -1006,7 +1006,7 @@ function loadAll(){
       if (k){ applyConfig(k.cf); applyCuentas(k.cu); applyMovs(k.mv); applyProgs(k.pg); applyRules(k.rl); S.rulesSheet = k.rs; S.mode = "live"; render(); }
       // Programados y Reglas son opcionales: si la pestaña no existe (tool_error) se usa null.
       const opt = p => p.catch(e => { if (!e || e.code!=="tool_error") throw e; return null; });
-      const [mv, cu, cf, pg0, rl0] = await Promise.all([ read("Movimientos!A:I"), read("Cuentas!A1:I20"), read("Config!A1:G60"),
+      const [mv, cu, cf, pg0, rl0] = await Promise.all([ read("Movimientos!A:I"), read("Cuentas!A1:I20"), read("Config!A1:G200"),
         opt(read("Programados!A1:L200")), opt(read("Reglas!A1:C200")) ]);
       const pg = pg0 || [], rl = rl0 || [];
       S.rulesSheet = rl0 !== null;
@@ -1083,7 +1083,7 @@ function saveBudgets(vals, acum){
   setBusy(1);
   enqueue(async()=>{
     try{
-      const cf = await read("Config!A1:G60");
+      const cf = await read("Config!A1:G200");
       const names = Object.keys(vals);
       for (const [i,r] of cf.entries()){   // por nombre de categoría (col E), no por número de fila; solo las que cambian
         const n = r && r[4] ? String(r[4]).trim() : "", hit = i && n && names.find(k=>strip(k)===strip(n));
@@ -1095,9 +1095,12 @@ function saveBudgets(vals, acum){
       for (const [label, value] of keys){
         const ex = cf.find((r,i)=>i && r && strip(r[0])===strip(label));
         if (ex) await call("update_por_id", { spreadsheetId:SHEET_ID, tab:"Config", claves:{ A:ex[0] }, desde:"A", values:[["'"+label, value]] });
-        else await call("append_values", { spreadsheetId:SHEET_ID, range:"Config!A1", values:[["'"+label, value]] });   // etiqueta nueva: se agrega, no se escribe en un número de fila
+        else {
+          if (cf.length >= 200) throw { code:"tool_error", message:"Config llena" };
+          await call("append_values", { spreadsheetId:SHEET_ID, range:"Config!A1", values:[["'"+label, value]] });   // etiqueta nueva: se agrega, no se escribe en un número de fila
+        }
       }
-      applyConfig(await read("Config!A1:G60"));
+      applyConfig(await read("Config!A1:G200"));
       toast("Presupuestos guardados");
     }catch(e){ undo(); writeFailed(e); }
     finally{ setBusy(-1); render(); refreshSheet(); }
@@ -1138,11 +1141,11 @@ function deleteMov(m){
   setBusy(1);
   enqueue(async()=>{
     try{
-      // Por llave, no por número de fila: con id (col I) o, sin id, fecha, hora, concepto y monto (A, B, C, F).
+      // Por llave, no por número de fila: con id (col I) o, sin id, las columnas A-F tal como están en la hoja.
       let borradas = 0;
       for (const t of targets){
-        const ll = t.llave || ["'"+t.fecha, t.hora, t.concepto, t.monto];
-        const claves = t.id ? { I:t.id } : { A:ll[0], B:ll[1], C:ll[2], F:ll[3] };
+        const ll = t.llave || ["'"+t.fecha, t.hora, t.concepto, t.cat, t.cuenta, t.monto];
+        const claves = t.id ? { I:t.id } : { A:ll[0], B:ll[1], C:ll[2], D:ll[3], E:ll[4], F:ll[5] };
         try{
           await call("delete_por_id", { spreadsheetId:SHEET_ID, tab:"Movimientos", sheetId:MOV_GID, claves });
           borradas++;

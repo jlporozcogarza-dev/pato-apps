@@ -1052,7 +1052,7 @@ function saveDay(date, patch){
       const values = [rowFor(date)];
       let newRow = row;
       if (row){
-        await call("update_por_id", { spreadsheetId:SHEET_ID, tab:"Dias", claves:{ A:"'"+date }, desde:"A", values });
+        await call("update_por_id", { spreadsheetId:SHEET_ID, tab:"Dias", claves:{ A:fresh[row-1][0] }, desde:"A", values });
       } else {
         const res = payloadOf(await call("append_values", { spreadsheetId:SHEET_ID, range:"Dias!A1", values }));
         const m = res && res.updates && String(res.updates.updatedRange||"").match(/![A-Z]+(\d+)/);
