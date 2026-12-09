@@ -1775,14 +1775,26 @@ function diasDesde(s){
   const d0 = new Date(t), a = new Date(); d0.setHours(0, 0, 0, 0); a.setHours(0, 0, 0, 0);
   return Math.max(0, Math.round((a - d0) / 864e5));
 }
-/* Título de tarjeta: el resumen del server; si no hay, la primera frase en palabras (sin paréntesis largos), nunca cortado a media palabra */
-function tituloCorto(t, m){
-  if (m && m.r) return String(m.r);
-  let s = String(t || "").replace(/\s+/g, " ").trim().replace(/\s*\([^)]{12,}\)/g, "");
-  s = s.split(/(?<=[.!?:;])\s|\s[—–-]\s/)[0].trim() || s;
-  const w = s.split(" ");
-  return w.length > 10 ? w.slice(0, 10).join(" ") + "…" : s;
+/* Título de tarjeta (C23): el texto completo con espacios normalizados; el CSS lo deja en 2 líneas.
+   C24: si no cabe en 2 líneas y el server tiene resumen (m.r), ajustarTitulos() lo cambia por el resumen. El detalle siempre muestra el texto completo. */
+function tituloCorto(t){
+  return String(t || "").replace(/\s+/g, " ").trim();
 }
+const tituloResumen = (t, m) => (m && m.r) ? String(m.r) : tituloCorto(t); // encabezado «Sigue»: una sola línea, mejor el resumen
+function ajustarTitulos(){
+  document.querySelectorAll("#tarLista b.una[data-r]").forEach(b => {
+    if (!b.clientHeight && !b.clientWidth) return; // oculto (grupo cerrado o pestaña oculta): se mide al abrirse
+    if (b.textContent !== b.dataset.t) b.textContent = b.dataset.t;
+    if (b.scrollHeight > b.clientHeight + 1) b.textContent = b.dataset.r;
+  });
+}
+addEventListener("resize", ajustarTitulos);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarTitulos);
+document.addEventListener("DOMContentLoaded", () => {
+  const l = $("tarLista"); if (!l) return;
+  l.addEventListener("toggle", ajustarTitulos, true);
+  if (window.ResizeObserver) new ResizeObserver(() => ajustarTitulos()).observe(l);
+});
 function pintarTareas(forzar){
   if (!TAR){ return; }
   const lista = conCola(TAR), firma = JSON.stringify(lista) + "|" + verTodasHechas + "|" + hoy + "|" + JSON.stringify(AG && pendientesAG()) + "|" + JSON.stringify(AG && AG.meta || null);
@@ -1808,9 +1820,9 @@ function pintarTareas(forzar){
   $("tarHoyBarra").parentElement.style.setProperty("--p", deHoy.length ? Math.max(hoyHechas ? 3 : 0, hoyHechas / deHoy.length * 100) : 0);
   $("tarHoyBarra").parentElement.classList.toggle("lleno", !!deHoy.length && hoyHechas === deHoy.length);
   $("tarSig").innerHTML = !total ? "Sin tareas todavía."
-    : deHoy.length && hoyHechas === deHoy.length ? "<b>Hoy, todo listo</b>" + (pend.length ? "Sigue: " + esc(tituloCorto(pend[0].t, metaDe(claveDe(pend[0])))) : "No queda ninguna pendiente.")
-    : !deHoy.length && pend.length ? `Nada para hoy · sigue<b>${esc(tituloCorto(pend[0].t, metaDe(claveDe(pend[0]))))}</b>`
-    : pend.length ? `Sigue<b>${esc(tituloCorto(pend[0].t, metaDe(claveDe(pend[0]))))}</b>` : "<b>Todo listo</b>No queda ninguna pendiente.";
+    : deHoy.length && hoyHechas === deHoy.length ? "<b>Hoy, todo listo</b>" + (pend.length ? "Sigue: " + esc(tituloResumen(pend[0].t, metaDe(claveDe(pend[0])))) : "No queda ninguna pendiente.")
+    : !deHoy.length && pend.length ? `Nada para hoy · sigue<b>${esc(tituloResumen(pend[0].t, metaDe(claveDe(pend[0]))))}</b>`
+    : pend.length ? `Sigue<b>${esc(tituloResumen(pend[0].t, metaDe(claveDe(pend[0]))))}</b>` : "<b>Todo listo</b>No queda ninguna pendiente.";
   // Importante = vencida o prioridad Alta de la agenda. (El nivel 1-5 de Tareas es qué tan pesada es, no qué tan importante: no cuenta.)
   const alta = x => x.cond ? /alta/i.test(x.cond.prioridad || "") : false;
   const fila = x => {
@@ -1820,14 +1832,14 @@ function pintarTareas(forzar){
     const chips = (nd ? `<em class="chip">×${nd + 1}</em>` : "") + (m.ph ? `<em class="chip ph">¿Ya está?</em>` : "") +
       (dias >= 1 ? `<em class="edad">hace ${dias} ${dias === 1 ? "día" : "días"}</em>` : "");
     const edad = dias >= 7 ? " caliente" : dias >= 3 ? " tibia" : "";
-    const titulo = esc(tituloCorto(x.t, m)), imp = vence || alta(x) ? " imp" : "", vida = chips ? `<small class="vida">${chips}</small>` : "";
+    const titulo = esc(tituloCorto(x.t)), rAttr = m.r ? ` data-r="${esc(String(m.r))}" data-t="${titulo}"` : "", imp = vence || alta(x) ? " imp" : "", vida = chips ? `<small class="vida">${chips}</small>` : "";
     const cuando = et ? `<span class="cuando ${et[1]}">${vence ? "! " : ""}${esc(et[0])}</span>` : "";
     if (x.cond) return `<div class="tarea cond${vence ? " vence" : ""}${imp}${edad}" data-pend="${esc(x.cond.n)}" data-clave="${esc(k)}">` +
       `<button class="chk" data-pend-hecho="${esc(x.cond.n)}" aria-label="Marcar como hecho: ${esc(x.t)}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>` +
-      `<span class="txt"><b class="una">${titulo}</b>${vida}</span>${cuando}</div>`;
+      `<span class="txt"><b class="una"${rAttr}>${titulo}</b>${vida}</span>${cuando}</div>`;
     return `<div class="tarea${vence ? " vence" : ""}${imp}${edad}" data-tarea="${esc(x.id)}" data-clave="${esc(k)}">` +
       `<button class="chk" data-palomear="${esc(x.id)}" aria-label="Marcar como hecha: ${esc(x.t)}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>` +
-      `<span class="txt"><b class="una">${titulo}</b>${vida}</span>${cuando}</div>`;
+      `<span class="txt"><b class="una"${rAttr}>${titulo}</b>${vida}</span>${cuando}</div>`;
   };
   // Hoy toca: las 3 de lo vencido o de hoy (luego prioridad alta y nivel), sin repetidas ni "¿ya está?"
   const hoyToca = pend.filter(x => x.fecha && x.fecha <= hoy && !metaDe(claveDe(x)).ph)
@@ -1846,6 +1858,7 @@ function pintarTareas(forzar){
     return `<details class="tar-grupo-c${k === "vencidas" ? " rojo" : ""}" data-grupo="${k}"${gruposCerrados.has(k) ? "" : " open"}>` +
       `<summary><span>${nombre}</span><b>${g.length}</b><i aria-hidden="true"></i></summary><div class="renglones">${g.map(fila).join("")}</div></details>`;
   }).join("") : (total ? "" : '<p class="nota">Escribe arriba tu primera tarea.</p>');
+  ajustarTitulos();
   $("tarHechasCaja").hidden = !hechas.length;
   $("tarHechasCuenta").textContent = hechas.length || "";
   $("tarHechasCaja").open = !gruposCerrados.has("hechas");
