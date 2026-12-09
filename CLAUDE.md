@@ -78,7 +78,9 @@ Cada uno lleva quién lo destraba y una estimación de tiempo (sale del promedio
 | C19 | **HECHA 9 dic (81dc930, publicado en jlpog.app):** Pedido 9 dic (F1, parte JLP): panel «Guardián» dentro de JLP, no página aparte. Semáforo por pieza, última vez OK, problema y qué se intenta; se refresca solo cada ~30 s. Va después de C16 (ambos tocan `index.html`) | 10 min |
 | C20 | Pedido 9 dic (F2, fase después de C17–C19): auto-arreglo con lista blanca de acciones y agente `mecanico`. Solo reinicia lo de la lista; lo demás avisa. **Decisión de Pato:** arregla solo con esa lista blanca. Ya se puede empezar (C17–C19 cerrados) | 15+ min |
 | C21 | Pedido 9 dic (F3, fase después de C20): Worker «hombre muerto» en Cloudflare; si ni la laptop ni el server reportan, llamada a Pato por Vapi. Incluye espejo en Cloudflare | 15+ min |
-| C22 | Pedido 9 dic (Pendientes más claro): (1) cada tarjeta con resumen de una línea; tocarla abre el detalle completo. (2) En el detalle, botones de acción directa: WhatsApp al contacto (wa.me, sin mostrar el número), llamar, Maps, correo o link. (3) Juntar pendientes duplicados; si en su WhatsApp ya se resolvió, marcarlo «parece hecho» para confirmar con un toque. (4) Ideas propias para que la sección se sienta viva. (5) Pedido 9 dic (contador): el «General» de Pendientes pasa a «Semanal» (hechas de lunes a domingo de la semana actual); al picarlo cambia de periodo: Semanal, Mensual, Anual o Historial. Historial es un calendario donde cada día muestra cuántas completó; al picar un día salen cuáles y a qué hora se marcaron (tipo timesheet). Texto original: «me encanta la de pendientes, es de mis cosas favoritas, pero de repente mucho texto» y «hay un número ahí que dice los que ya hice hoy y los que ya se hicieron general» | 15+ min |
+| C22 | **HECHA 9 dic (79a87e9; server 0a72917), publicada; falta que Pato la pruebe en el iPhone.** Pedido 9 dic (Pendientes más claro): (1) cada tarjeta con resumen de una línea; tocarla abre el detalle completo. (2) En el detalle, botones de acción directa: WhatsApp al contacto (wa.me, sin mostrar el número), llamar, Maps, correo o link. (3) Juntar pendientes duplicados; si en su WhatsApp ya se resolvió, marcarlo «parece hecho» para confirmar con un toque. (4) Ideas propias para que la sección se sienta viva. (5) Pedido 9 dic (contador): el «General» de Pendientes pasa a «Semanal» (hechas de lunes a domingo de la semana actual); al picarlo cambia de periodo: Semanal, Mensual, Anual o Historial. Historial es un calendario donde cada día muestra cuántas completó; al picar un día salen cuáles y a qué hora se marcaron (tipo timesheet). Texto original: «me encanta la de pendientes, es de mis cosas favoritas, pero de repente mucho texto» y «hay un número ahí que dice los que ya hice hoy y los que ya se hicieron general» | 15+ min |
+| C23 | **HECHA 9 dic (41a53d0), publicada.** Pedido 9 dic (corrige C22, punto 1): en Pendientes el título de cada tarjeta se ve completo, en máximo 2 líneas y sin «…». Hoy `tituloCorto` lo corta a 10 palabras. Texto original: «ahí no me sale completo el título. Yo quiero que me salga completo el título» | 5 min |
+| C24 | **HECHA 9 dic (41a53d0), publicada.** El resumen ya lo generaba `pendientes_vivos.py` (Haiku, una vez por hash de texto, cada hora al :17); ahora `index.html` `ajustarTitulos()` lo usa solo si el título completo no cabe en 2 líneas; `_meta_pend` pasa de 60 a 70 caracteres. Pedido 9 dic (sigue de C23): si el título completo no cabe en 2 líneas, la tarjeta muestra un título corto que lo resume fielmente (ej. «Contrato anual Alejandro»); al picarla se ve el texto completo. Texto original: «si no cabe, pues resúmelo… resumidito lo mejor que se pueda. Ya si no, pues yo le pico» | 15+ min |
 
 #### C6 — Cam en vivo
 - **Pasos:**
@@ -326,6 +328,39 @@ Hoy no hay nadie que diga en JLP qué pieza falla. El guardián junta los latido
   - Solo cambia `index.html`; no hace falta `python build.py`.
 - **Duda para Pato:** (1) ¿«parece hecho» debe salir solo cuando el chat dice «ya», «listo» o algo claro, o también con señales más flojas? (2) ¿El contador (Semanal, Mensual, Anual, Historial) cuenta también los pendientes de Condotec y de WhatsApp que se palomean, o solo tus tareas?
 
+#### C23 — Título completo en la tarjeta de Pendientes (corrige C22, pedido 9 dic)
+Hoy `tituloCorto(t, m)` en `index.html` (línea 1779) regresa el resumen de `m.r` o, si no hay, corta a 10 palabras y pone «…» (línea 1784). El CSS ya deja 2 líneas (`.tarea .txt b.una`, línea 712), así que el «…» sale de la función, no del CSS.
+- **Pasos:**
+  1. `index.html`, `tituloCorto` (líneas 1779–1785): quitar el corte a 10 palabras y el «…». Regresar el texto completo con los espacios normalizados.
+  2. `index.html`, `pintarTareas` (línea ~1786, donde se pone la clase `una` al título): dejar el título en 2 líneas con `b.una` (ya existe en el CSS).
+  3. Revisar que no se corte a media palabra: `overflow-wrap:anywhere` ya está en la línea 712.
+  4. No hace falta `python build.py`; solo `index.html`. Publicar como dice «Cómo está armado».
+- **Probar:**
+  - Navegador, Pendientes: una tarea larga ocupa máximo 2 líneas y, si cabe, no tiene «…».
+  - iPhone: cerrar JLP por completo, volver a abrirlo y revisar que la etiqueta «hoy toca» se ve igual que antes.
+- **Cuidado:**
+  - Pato aprobó la etiqueta encerrada de «hoy toca»: no cambiar su estilo.
+  - Si el título no cabe en 2 líneas, el CSS pone «…» mientras no exista C24. Es aceptable («ya si no, yo le pico»).
+  - El detalle (`abrirTarea`, línea ~2037) ya muestra el texto completo: no tocarlo.
+  - No tocar el server ni la hoja.
+
+#### C24 — Título corto generado si no cabe (sigue de C23, pedido 9 dic)
+`tituloCorto` ya lee `m.r` si existe, pero `puente.py` no llena ese campo para las tareas (solo hay `resumen` en la agenda, línea ~1131). Hoy no hay resumen y siempre cae al corte.
+- **Pasos:**
+  1. Generar el resumen una vez por tarea, al crearla o cambiar su texto: un `claude -p --model haiku` corto en la laptop, que pida una frase fiel de máximo 40 caracteres y no invente nada. Sin IA en el server.
+  2. `../servidor-casa/puente/puente.py`: guardar el resumen en la meta de la tarea por id, en el campo `r`, con una herramienta nueva (`tarea_resumen`). No borrar ni reordenar la pestaña Tareas.
+  3. `index.html`, `tituloCorto` (línea 1779): si el texto completo no cabe en 2 líneas, usar `m.r`. Medirlo después de pintar (`scrollHeight > clientHeight`) o con un umbral de caracteres. Si no hay `m.r`, dejar las 2 líneas con «…».
+  4. `index.html`, `abrirTarea` (línea ~2037): el detalle siempre con el texto completo, sin cambios.
+- **Probar:**
+  - `servidor.llamar("panel", {"hoy": "2026-12-09"})`: una tarea nueva trae `r`.
+  - Navegador: una tarea larga sale con el resumen corto, y al tocarla abre el texto completo.
+  - iPhone: cerrar JLP por completo y volver a abrirlo; un título como «Contrato anual Alejandro» aparece en la tarjeta.
+- **Cuidado:**
+  - Toca el server: si el resumen se guarda en Postgres, revisar que `tareas_para_cal` no cambie su formato.
+  - El resumen se genera al crear o editar, no en cada carga de la app (gasto mínimo).
+  - Si el resumen falla, la tarjeta se queda con 2 líneas; no tumba Pendientes. Protege con try.
+- **Duda para Pato:** ¿el resumen lo hace Claude (Haiku, una vez por tarea, muy barato) o basta el recorte automático por palabras, sin IA?
+
 #### C12 — Grabadora de juntas y pláticas (pedido 30 nov)
 Comparte con C11 el pipeline de audio → transcripción (Whisper) → Claude. Hacer después de C11 y reutilizar su subida de audio, su worker y su límite por llamada. Lo que sí es nuevo: la grabación larga, el resumen en 4 partes y las tareas.
 - **Pasos:**
@@ -353,7 +388,7 @@ Comparte con C11 el pipeline de audio → transcripción (Whisper) → Claude. H
 1. **Hoy, rápido y de alto riesgo:** P1 (Cloudflare). Si se cae el dominio, se cae todo el app.
 2. **Respuestas de Pato que destraban trabajo corto:** P3, P2, P4, P11 (login de Withings, ya hecho) y P12 (OK al simulacro del guardián). Juntas son unos 15 min míos.
 3. **Ronda de pruebas en el iPhone.** Pato abre el app y manda capturas de lo que se vea mal. Eso va antes de agregar cosas nuevas.
-4. **Para Claude, de más útil a menos:** C16 (quitar Fede de JLP; 10 min, pedido de Pato) → C1 → C13 (aviso de caídas en Pendientes; 10 min, solo laptop) → C17–C19 (guardián F1, hechos 9 dic) → C20 → C21 (con espejo Cloudflare) → C8 → C9 → C10 → C2 → C3 → C4 → C5 → C14 (animación del panel de Fede y de JLP; 10 min, solo laptop) → C15 (explicación de puntos en Tracker; 10 min) → C11 (preguntas y notas de voz; 45 min, toca server, Apps Script y laptop) → C12 (grabadora de juntas; 90 min, comparte el pipeline de C11, así que después de él) → C22 (Pendientes más claro, duplicados y «parece hecho»; 15+ min, toca server y WhatsApp).
+4. **Para Claude, de más útil a menos:** C16 (quitar Fede de JLP; 10 min, pedido de Pato) → C1 → C13 (aviso de caídas en Pendientes; 10 min, solo laptop) → C17–C19 (guardián F1, hechos 9 dic) → C20 → C21 (con espejo Cloudflare) → C8 → C9 → C10 → C2 → C3 → C4 → C5 → C14 (animación del panel de Fede y de JLP; 10 min, solo laptop) → C15 (explicación de puntos en Tracker; 10 min) → C11 (preguntas y notas de voz; 45 min, toca server, Apps Script y laptop) → C12 (grabadora de juntas; 90 min, comparte el pipeline de C11, así que después de él) → C22 (Pendientes más claro, duplicados y «parece hecho»; 15+ min, toca server y WhatsApp) → C23 (título completo en 2 líneas, corrige C22; 5 min, solo `index.html`) → C24 (título corto generado si no cabe; 15+ min, toca server).
 5. **Cuando Pato pueda:** P6 y P7.
 
 ## Tiempos (medidos con `tools/tiempos.py`)
