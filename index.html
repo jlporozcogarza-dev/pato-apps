@@ -174,6 +174,24 @@ button.card:active{transform:scale(.98)}
 #v-inicio.acomodando .cuatro>[data-sgraf]:nth-child(2n),#v-inicio.acomodando main>[data-bloque]:nth-child(2n){animation-delay:-.14s}
 #v-inicio .levantada{position:relative;z-index:30;box-shadow:0 24px 50px -12px rgba(0,0,0,.75);transition:none!important;animation:none!important}
 #v-inicio #pesoGraf{flex:0 0 auto;text-align:left}
+#v-inicio #guardCard{flex:0 0 auto;text-align:left;padding:16px}
+#guardCard .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#guardCard .t{font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.gd-mant{min-height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--fg);font:500 12px/1 var(--sans);cursor:pointer}
+.gd-mant.on{border-color:color-mix(in srgb,var(--st-warn) 60%,transparent);color:var(--st-warn)}
+.gd-res{margin:10px 0 6px;font:600 17px/1.25 var(--sans)}
+.gd-res.ok{color:var(--st-ok)}.gd-res.mal{color:var(--st-crit)}.gd-res.med{color:var(--st-warn)}
+.gd-p{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 2px;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:inherit;font:inherit;text-align:left;cursor:default}
+.gd-p.tocable{cursor:pointer}
+.gd-p i{flex:none;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--e,var(--st-neutro))}
+.gd-p[data-e=rojo]{--e:var(--st-crit)}.gd-p[data-e=amarillo]{--e:var(--st-warn)}.gd-p[data-e=verde]{--e:var(--st-ok)}.gd-p[data-e=gris]{--e:var(--st-neutro)}
+.gd-p[data-e=rojo] i{box-shadow:0 0 8px var(--st-crit)}
+.gd-p>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gd-p b{font:500 15px/1.25 var(--sans)}
+.gd-p small{font:500 12px/1.3 var(--sans);color:var(--muted);overflow-wrap:anywhere}
+.gd-p em{flex:none;font:500 12px/1.3 var(--sans);font-style:normal;color:var(--muted);white-space:nowrap}
+#gdCuerpo dl{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font:500 14px/1.35 var(--sans)}
+#gdCuerpo dt{color:var(--muted)}#gdCuerpo dd{margin:0;overflow-wrap:anywhere}
 #bascCard.abierta{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c10) 70%,transparent)}
 .p-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .p-chips button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:none;color:var(--muted);font:500 13px/1 var(--sans);cursor:pointer}
@@ -922,6 +940,12 @@ input[type=checkbox]{accent-color:var(--c10)}
   <div class="g-scroll" id="pesoScroll"><div class="p-barras" id="pesoBarras"></div></div>
   <p class="nota" id="pesoNota"></p>
 </section>
+<section class="glass card" id="guardCard" data-bloque="guardian" aria-label="Guardián">
+  <div class="row"><span class="t">Guardián</span><button class="gd-mant" id="gdMant" type="button" hidden>Mantenimiento</button></div>
+  <div class="gd-res" id="gdRes">Cargando…</div>
+  <div class="gd-lista" id="gdLista"></div>
+  <p class="nota" id="gdNota"></p>
+</section>
 <button class="grafica glass card" data-graf="sueno" aria-label="Horas de sueño de los últimos 7 días" hidden>
   <div class="row"><span class="t">Horas de sueño</span><span class="cap">Últimos 7 días</span></div>
   <div class="barras" id="barsSue"></div>
@@ -1049,6 +1073,12 @@ input[type=checkbox]{accent-color:var(--c10)}
   <button class="cerrar-hoja" data-cerrar-hoja aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="depaTitulo"></h2>
   <div id="depaCuerpo"></div>
+</section>
+<section class="hoja" id="hojaGuard" role="dialog" aria-modal="true" aria-labelledby="gdTitulo" aria-hidden="true">
+  <div class="asa" aria-hidden="true"></div>
+  <button class="cerrar-hoja" data-cerrar-hoja aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="gdTitulo"></h2>
+  <div id="gdCuerpo"></div>
 </section>
 <section class="hoja" id="hojaSil" role="dialog" aria-modal="true" aria-labelledby="silTitulo" aria-hidden="true">
   <div class="asa" aria-hidden="true"></div>
@@ -3749,7 +3779,70 @@ async function resumenLento(c){
     gastoMes:-gastos.filter(x => x.d.slice(0, 7) === hoy.slice(0, 7)).reduce((a, x) => a + x.m, 0),
     gastoSemana:-gastos.filter(x => x.d >= lunes && x.d <= hoy).reduce((a, x) => a + x.m, 0) };
 }
+/* ---------- Guardián: semáforo de las piezas del sistema (herramienta guardia_estado del puente) ---------- */
+const LSG = "jlp-guardian", GD = { d:null, nodisp:false, sinConex:false, c:null };
+const gdHace = s => s == null ? "" : s < 60 ? "hace unos segundos" : s < 3600 ? "hace " + Math.round(s / 60) + " min" : s < 86400 ? "hace " + Math.round(s / 3600) + " h" : "hace " + Math.round(s / 86400) + " d";
+const gdSeg = iso => { const t = Date.parse(iso || ""); return isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 1000)) : null; };
+const gdHora = iso => { const t = Date.parse(iso || ""); return isFinite(t) ? new Date(t).toLocaleString("es-MX", { timeZone:"America/Monterrey", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "—"; };
+function gdPintar(){
+  const res = $("gdRes"), lista = $("gdLista"), nota = $("gdNota"), mant = $("gdMant");
+  mant.hidden = true; nota.textContent = "";
+  if (GD.nodisp){ res.className = "gd-res"; res.textContent = "Guardián aún no instalado"; lista.innerHTML = ""; return; }
+  const d = GD.d;
+  if (!d || !Array.isArray(d.piezas)){ res.className = "gd-res"; res.textContent = GD.sinConex ? "Sin datos del Guardián" : "Cargando…"; lista.innerHTML = ""; return; }
+  const r = { verde:0, amarillo:0, rojo:0, gris:0 };
+  d.piezas.forEach(p => { if (r[p.estado] != null) r[p.estado]++; });
+  const mal = r.rojo + r.amarillo;
+  res.className = "gd-res " + (r.rojo ? "mal" : r.amarillo ? "med" : "ok");
+  res.textContent = mal ? mal + " con problema" +(r.rojo ? " · " + r.rojo + " en rojo" : "") : "Todo bien";
+  const orden = { rojo:0, amarillo:1, verde:2, gris:3 };
+  const piezas = d.piezas.map((p, i) => [p, i]).sort((a, b) => (orden[a[0].estado] ?? 4) - (orden[b[0].estado] ?? 4) || a[1] - b[1]).map(x => x[0]);
+  lista.innerHTML = piezas.map(p => {
+    const ok = p.ultimo_ok ? "OK " + gdHace(gdSeg(p.ultimo_ok)) : "sin OK registrado";
+    const prob = p.estado === "verde" ? "" : (p.detalle || "") + (p.intento && p.estado !== "gris" ? " · Se intenta: " + p.intento : "");
+    const tocable = p.estado !== "verde";
+    return `<button type="button" class="gd-p${tocable ? " tocable" : ""}" data-e="${esc(p.estado)}" data-gp="${esc(p.pieza)}"><i></i><span><b>${esc(p.nombre || p.pieza)}</b>${prob ? `<small>${esc(prob)}</small>` : ""}</span><em>${p.estado === "gris" ? "" : esc(ok)}</em></button>`;
+  }).join("");
+  const mh = Date.parse(d.mantenimiento_hasta || ""), enMant = isFinite(mh) && mh > Date.now();
+  mant.hidden = false; mant.classList.toggle("on", enMant);
+  mant.textContent = enMant ? "Quitar mantenimiento" : "Mantenimiento";
+  const partes = [];
+  if (enMant) partes.push("Mantenimiento hasta las " + new Date(mh).toLocaleTimeString("es-MX", { timeZone:"America/Monterrey", hour:"2-digit", minute:"2-digit" }) + ": no se mandan avisos.");
+  if (d.parar) partes.push("El guardián está en PARAR: mide pero no avisa.");
+  if (d.atorados && d.atorados.length) partes.push(d.atorados.length + " aviso(s) sin salir por WhatsApp.");
+  if (GD.sinConex) partes.push("Sin conexión: se ve lo último que llegó" + (d.ahora ? " (" + gdHora(d.ahora) + ")" : "") + ".");
+  nota.textContent = partes.join(" ");
+}
+function cargarGuardian(c){
+  GD.c = c;
+  api(c, "guardia_estado", {}).then(r => { GD.d = r; GD.nodisp = false; GD.sinConex = false; try{ localStorage.setItem(LSG, JSON.stringify(r)); }catch(e){} gdPintar(); })
+    .catch(e => {
+      if (/hoja no permitida|desconocid|no existe/i.test(e.message || "")) { GD.nodisp = true; GD.d = null; }
+      else GD.sinConex = true;
+      try{ gdPintar(); }catch(x){}
+    });
+}
+function gdAbrir(clave){
+  const p = GD.d && GD.d.piezas.find(x => x.pieza === clave); if (!p || p.estado === "verde") return;
+  const ep = p.episodio, fila = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
+  $("gdTitulo").textContent = p.nombre || p.pieza;
+  $("gdCuerpo").innerHTML = `<dl>${fila("Estado", { rojo:"Rojo", amarillo:"Amarillo", gris:"Sin datos" }[p.estado] || p.estado)}${fila("Problema", p.detalle)}${fila("Se intenta", p.intento)}${fila("Próxima revisión", p.proxima)}${fila("Último OK", p.ultimo_ok ? gdHora(p.ultimo_ok) + " (" + gdHace(gdSeg(p.ultimo_ok)) + ")" : "")}${fila("Último reporte", p.hora ? gdHora(p.hora) + " (" + gdHace(p.hace_s != null ? p.hace_s : gdSeg(p.hora)) + ")" : "")}${fila("Episodio", ep ? "abierto " + gdHora(ep.abierto) : "")}${fila("Aviso por WhatsApp", ep ? (ep.silenciado ? "silenciado" : ep.avisado ? "enviado " + gdHora(ep.avisado) : "todavía no") : "")}</dl>`;
+  hoja($("hojaGuard"), true);
+}
+$("gdLista").addEventListener("click", e => { const b = e.target.closest(".gd-p.tocable"); if (b) gdAbrir(b.dataset.gp); });
+$("gdMant").addEventListener("click", async () => {
+  const d = GD.d, c = GD.c || cfg(); if (!d || !c) return;
+  const mh = Date.parse(d.mantenimiento_hasta || ""), enMant = isFinite(mh) && mh > Date.now();
+  const min = enMant ? 0 : 60;
+  if (!confirm(enMant ? "¿Quitar el modo mantenimiento? El Guardián vuelve a avisar por WhatsApp." : "¿Poner mantenimiento por 1 hora? El Guardián sigue midiendo pero no manda avisos por WhatsApp.")) return;
+  try{ await api(c, "guardia_mantenimiento", { minutos:min }); cargarGuardian(c); }
+  catch(e){ alert("No se pudo cambiar el mantenimiento: " + e.message); }
+});
+try{ const g = JSON.parse(localStorage.getItem(LSG) || "null"); if (g && Array.isArray(g.piezas)){ GD.d = g; } }catch(e){}
+gdPintar();
+setInterval(() => { if (GD.d && !document.hidden && actual === "inicio") gdPintar(); }, 30000);   // las horas relativas siguen corriendo aunque no haya respuesta
 function cargar(c){
+  cargarGuardian(c);
   // shortcut: si el server aún no manda seriePasos (puente viejo), se arma lento; quitar cuando el puente nuevo esté arriba
   api(c, "resumen", { hoy }).then(r => r.seriePasos ? r : resumenLento(c)).catch(() => resumenLento(c)).then(r => {
     mostrar(r);
