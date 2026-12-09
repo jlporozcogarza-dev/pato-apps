@@ -43,10 +43,10 @@ Cada uno lleva quién lo destraba y una estimación de tiempo (sale del promedio
 | P9 | Persiana motorizada (domingo 22 nov): plan en PDF mandado por WhatsApp. Claude debe diseñar placa motor + soporte + tapones (STL), programa del ESP32 (GPIO 25 STEP, 26 DIR, 27 EN, 32/33 finales) y botón Persiana en JLP | Ancho de la ventana y si se atornilla a techo o pared | 60 min |
 | P10 | Cyberdeck propio para las vacaciones de invierno: Raspberry Pi 5 + pantalla 7" + batería USB-C + caja impresa en 3D; radio con RTL-SDR y ESP32 (CC1101 + IR). Ya se vio uConsole como alternativa armada | Que llegue invierno; luego armar lista con links y precios | — |
 | P11 | **HECHA 24 nov.** Báscula Withings: alta de la app de desarrollador y autorizar una vez (C10, paso 4). Claude hace lo demás en el Chrome de Pato | Su login de Withings en ese Chrome; si sale código o captcha, solo ese paso | 3 min |
+| P12 | Guardián: simulacro de la llamada crítica. Hasta entonces `LLAMAR_CRITICO=False`. Pato quiere llamada aunque sea de noche | Su OK para hacer el simulacro | 5 min |
 
 ### Probar en el iPhone (hecho, pero Pato no lo ha confirmado)
 - Comida por texto y por foto (Fede calcula y guarda).
-- Anillo de Fede: un toque para micrófono on/off, doble toque cancela, «cancela» lo calla.
 - Post-its de Ideas: dejar picado mueve, dos toques edita, un toque abre en grande.
 - Deslizar para cambiar de pestaña; deslizar hacia abajo para cerrar ventanas.
 - Gráficas de déficit y de sueño; cabeceras iguales en todas las pestañas.
@@ -69,6 +69,16 @@ Cada uno lleva quién lo destraba y una estimación de tiempo (sale del promedio
 | C10 | **HECHA 24 nov (65a129c):** server `~/apps/pato-withings` (cron de pato cada 10 min) → pestaña «Bascula» → tarjeta en Inicio. Requiere Withings+ (Pato la pagó). App de dev «JLPOG Bascula», callback `http://localhost:8791/` (solo para reautorizar desde la laptop). Báscula Withings (Body Smart): cada mañana que se pese, sus datos se anotan solos en la pestaña «Bascula» de la hoja del tracker y salen en una tarjeta «Báscula» en Inicio de JLP, sin que Pato avise (24 nov) | 45 min |
 | C11 | **HECHA 30 nov (4707368), dentro de la Grabadora (C12):** preguntas de Obsidian salen en Grabadora › «Preguntas de Claude»; tocar una y grabar la respuesta. Texto original: **Pedido 30 nov: preguntas y notas de voz.** Las preguntas de `Preguntas abiertas.md` (Obsidian) salen en Pendientes › «Preguntas de Claude». Pato contesta con nota de voz (1 toque para grabar, 1 para mandar) o manda una nota libre sobre cómo trabaja. El sistema la baja, transcribe y la aplica sola: datos de vida → wiki; cómo trabajar → memoria y agentes. La pregunta se marca resuelta y sale de la lista. No WhatsApp | 45 min |
 | C12 | **HECHA 30 nov (4707368):** pestaña «Grabar» propia. App sube tramos de 15 s (`grab_*` en puente.py, tablas puente.grabaciones y grab_tramos); `fede/grabadora.pyw` (arranca con Windows, acceso «Pato grabadora JLP») transcribe con Whisper large-v3-turbo GPU (~1 s por tramo), al terminar `claude -p` arma diálogo por persona (inferido por contenido, sin separar voces), resumen, tareas a Tareas (id grab-<id>-<i>) y bibliotecario actualiza el wiki; raw en cerebro/raw/juntas. Voces separadas por audio (30 nov): pyannote segmentation-3.0 ONNX + titanet con sherpa-onnx, umbral 0.5, ~3 s por min; Claude mapea «Voz N» a nombres. Texto original: **Pedido 30 nov: Grabadora de juntas y pláticas.** Botón de micrófono en el app: 1 toque para grabar y 1 para parar (juntas de 30–90 min). Campos opcionales «Con quién» (sugeridos del wiki) y «Descripción». Guarda la transcripción RAW y un resumen con 4 partes: lo que me pidieron a mí, lo que harán los demás, lo que va a pasar y resumen general. Lo que me pidieron se crea como tarea en Pendientes y se actualiza la base de Obsidian. En la app: lista de grabaciones, ver transcripción y quitar una tarea mal creada. Comparte el pipeline de audio de C11, así que va después de C11. El audio se borra al transcribir | 90 min |
+| C13 | **Pedido 7 dic (Pato: «Sí, en JLP»):** si el Moto g06 se desconecta más de 5 min, la laptop lo escribe en JLP (Pendientes) como tarea «Moto sin conexión desde…». Si orquestador o bot_clientes siguen caídos tras relanzarlos, lo mismo para cada uno. Cuando vuelve, la tarea se marca Hecha sola. Texto original: «cuando el Moto se desconecte más de 5 min, el vigilante de la laptop debe avisarme en JLP, sobre todo en Pendientes» | 10 min |
+| C14 | **IMPLEMENTADA 7 dic, pendiente de que Pato la vea** (deslizado + fade: abre en 280 ms, cierra en 240 ms, se puede invertir a medias). Pedido 7 dic (por voz): el panel de Fede (orilla izquierda) y el de JLP (orilla derecha) se abren y cierran «feo»; quiere una animación suave que entre y salga bonito. Texto original: «también que haya una animación como smooth que se abra rico. Siento que nomás se abre y se cierra feo, Fede» | 10 min |
+| C15 | Pedido 7 dic: en Tracker, una especificación de los puntos de hora de dormir, hora de despertar y horas de sueño (se llenan solos con WHOOP), con cuánto vale cada punto y cuándo dan 2 o 1. Texto original: «quiero que salga una especificación de cuántos puntos me da la hora de dormir, hora de despertar y horas de sueño (esos se ponen solos), una descripción de cuánto vale cada punto, cuándo me dan 2 puntos o 1 punto» | 10 min |
+| C16 | Pedido 7 dic: quitar la función de Fede del app JLP (pestaña, anillo de arriba a la izquierda, chat y micrófono de voz). Texto original: «Quita la función de Fede en el app de JLPOG. No la he usado y no siento que esté bien que esté ahí.» Lo que usan otras funciones por detrás (Condotec, Tracker, Pendientes, Cam, Grabadora, push) se queda | 10 min |
+| C17 | **HECHA 9 dic (cd8e056; sync 7db6a2d):** Pedido 9 dic (F1 guardián, parte server): que siempre diga en tiempo real qué no funciona y qué sí. Tabla `guardia.latidos` (pieza, hora, ok/amarillo/rojo, detalle, intento, próxima acción) y `guardia.episodios` para avisos; herramientas `latido` y `guardia_estado` en el puente; `guardian.py` cada 2 min, sin IA, que revisa latidos y servicios (pato-puente, paginas, túnel, sync WhatsApp, WHOOP, withings), marca piezas calladas y avisa por WhatsApp una vez por episodio y otra al recuperarse. Respeta PARAR y modo mantenimiento. Texto original: «quiero que siempre me diga en tiempo real qué no está funcionando y qué sí» | 15+ min |
+| C18 | **HECHA 9 dic (laptop):** Pedido 9 dic (F1, parte laptop): `moto\vigilante.py` manda latidos de laptop viva, app Claude, Moto/adb, orquestador y bot_clientes, y vigila al server sin romper `vigilante_estado.json`. `latido.py <pieza> ok\|fallo "motivo"` para tareas programadas. Va después de C13 | 10 min |
+| C19 | **HECHA 9 dic (81dc930, publicado en jlpog.app):** Pedido 9 dic (F1, parte JLP): panel «Guardián» dentro de JLP, no página aparte. Semáforo por pieza, última vez OK, problema y qué se intenta; se refresca solo cada ~30 s. Va después de C16 (ambos tocan `index.html`) | 10 min |
+| C20 | Pedido 9 dic (F2, fase después de C17–C19): auto-arreglo con lista blanca de acciones y agente `mecanico`. Solo reinicia lo de la lista; lo demás avisa. **Decisión de Pato:** arregla solo con esa lista blanca. Ya se puede empezar (C17–C19 cerrados) | 15+ min |
+| C21 | Pedido 9 dic (F3, fase después de C20): Worker «hombre muerto» en Cloudflare; si ni la laptop ni el server reportan, llamada a Pato por Vapi. Incluye espejo en Cloudflare | 15+ min |
+| C22 | Pedido 9 dic (Pendientes más claro): (1) cada tarjeta con resumen de una línea; tocarla abre el detalle completo. (2) En el detalle, botones de acción directa: WhatsApp al contacto (wa.me, sin mostrar el número), llamar, Maps, correo o link. (3) Juntar pendientes duplicados; si en su WhatsApp ya se resolvió, marcarlo «parece hecho» para confirmar con un toque. (4) Ideas propias para que la sección se sienta viva. (5) Pedido 9 dic (contador): el «General» de Pendientes pasa a «Semanal» (hechas de lunes a domingo de la semana actual); al picarlo cambia de periodo: Semanal, Mensual, Anual o Historial. Historial es un calendario donde cada día muestra cuántas completó; al picar un día salen cuáles y a qué hora se marcaron (tipo timesheet). Texto original: «me encanta la de pendientes, es de mis cosas favoritas, pero de repente mucho texto» y «hay un número ahí que dice los que ya hice hoy y los que ya se hicieron general» | 15+ min |
 
 #### C6 — Cam en vivo
 - **Pasos:**
@@ -153,6 +163,169 @@ Pedido de Pato del 30 nov, textual: «que las preguntas sean por el app de JLPOG
   - Los cambios a la memoria del agente y al wiki se hacen con revisión, no a ciegas: el worker escribe un resumen de lo que cambió en la fila de la nota.
   - No se manda ningún WhatsApp.
 
+#### C13 — Aviso en Pendientes cuando el Moto o un bot se cae (pedido 7 dic)
+Hoy `avisar_caida()` en `moto\vigilante.py` (línea 71) solo escribe log. Pato quiere verlo en JLP, que usa a diario.
+- **Pasos:**
+  1. `C:\Users\jlpor\CLAUDE\moto\vigilante.py`: en `avisar_caida(que, desde)` agrega una llamada a una función nueva `tarea_aviso(id, texto)`. Usa el mismo HTTPS que `fede\servidor.py` (`https://api.jlpog.app/`, User-Agent «Fede/4», clave en `fede\clave_servidor.txt`; no imprimir la clave). Timeout 10 s y `try`: si falla, solo log.
+  2. Alta: tool `append_values`, `spreadsheetId` = Tracker `1L90iaeKk-U3Y7siZ4h7pFOfguUrEbK4IVvqk1YEuFFM`, `range` `Tareas!A:J`, fila `[id, "Moto sin conexión desde HH:MM", detalle, 1, "", "", "pendiente", "", "'<ahora>", "'<hoy>"]` (mismo formato que `enviarCola` en `index.html` ~1813). ID fijo: `vig-moto-<desde>` o `vig-bot-<nombre>-<desde>`, así no se duplica.
+  3. Quitar: al volver (Moto conectado o bot vivo), `get_values` `Tareas!A:A` para buscar la fila del id y `update_values` `Tareas!G{n}:H{n}` con `["hecha", "<ahora>"]`. No borrar filas.
+  4. Umbral: el aviso del Moto sale solo cuando `moto_caido_desde` tiene más de 5 min. Los bots salen al relanzarlos y si siguen caídos en la siguiente pasada.
+- **Probar:**
+  - `python vigilante.py --seco` no escribe nada en JLP.
+  - Apagar el Wi-Fi del Moto más de 6 min: aparece la tarea en Pendientes de JLP (Hoy). Volver a conectarlo: queda Hecha.
+  - En el iPhone: cerrar JLP por completo y abrirlo.
+- **Cuidado:**
+  - La vía es el mismo puente público (`api.jlpog.app`), no Tailscale. El puerto 8787 solo existe dentro del server (127.0.0.1), así que la laptop no lo alcanza.
+  - La pestaña Tareas está en pausa hacia Google Sheets (`PAUSA_TAREAS`, hasta mañana 8:00). La fila sí entra a Postgres y la app la lee de ahí, pero no usar `tareas_reparar` desde aquí.
+  - Sin teléfonos ni claves en el texto de la tarea.
+  - Si la laptop o internet están apagados, no se avisa. Eso va como duda abajo.
+- **Opción para Pato:** la app ya recibe notificaciones push (`sw.js`, llaves de la Cam en `fede\cam_vapid.json`). Se puede mandar también un push al celular, pero solo con su «sí».
+
+#### C14 — Animación suave del panel de Fede y de JLP (pedido 7 dic)
+Los dos paneles de la orilla usan la misma clase `Panel` en `orbe.pyw`: la izquierda es la ventana de Fede (`vista=lateral`) y la derecha es la app JLP. Hoy entran y salen en 8 pasos de 12 ms, así que se ven como salto.
+- **Pasos:**
+  1. Copiar `fede\orbe.pyw` a `fede\orbe.pyw.antes-suave` antes de tocar nada (así lo hace Fede en sus cambios).
+  2. `fede\orbe.pyw`, `Panel._mostrar` (línea ~377): cambiar el `for k in range(1, 9)` y la curva `1-(1-k/8)**2` por unos 20–24 pasos con ease-out cúbico (`1-(1-t)**3`), y una duración total de unos 250 ms. Mantener `desde`, `HWND_TOPMOST` y el `0x0040` como están.
+  3. `fede\orbe.pyw`, `Panel._esconder` (línea ~393): igual, con ease-in-out (`t*t*(3-2*t)`) para que salga suave y no de golpe al final. Mantener `hasta` (justo afuera del monitor) y el `0x0010`.
+  4. Reiniciar el orbe: lo lanza `fede.py` (línea ~4387, `pythonw orbe.pyw`), así que basta con reiniciar Fede, o cerrar `pythonw` de `orbe.pyw` y volver a abrirlo.
+- **Probar:**
+  - En la laptop: pasar el mouse a la orilla derecha (abre JLP) y luego a la izquierda (abre Fede). Entra y sale en unos 250 ms, sin tirón al final ni parpadeo.
+  - Medir con `time.perf_counter()` dentro de `_mostrar` y `_esconder` (script suelto, no en `orbe.pyw`): que tarden 200–300 ms.
+  - Pato confirma a ojo, en la laptop. No aplica al iPhone.
+- **Cuidado:**
+  - Es solo Windows: no tocar `hub.html` ni JLP.
+  - Más pasos de los necesarios pueden parpadear si Edge redibuja lento; si pasa, bajar a 16.
+  - No cambiar `adoptar`, `_crear` ni `ocupado`: evitan abrir dos paneles y que se peleen las animaciones.
+  - Duda para Pato abajo: ¿le pasa en los dos lados o solo en uno?
+
+#### C15 — Explicación de los puntos del Tracker (pedido 7 dic)
+Hoy las reglas solo están en el código (`RULES` y `ptsDormir`, `ptsDespertar`, `ptsSueno` en `src/tracker.html`) y en la pantalla solo sale «Se llena solo con WHOOP». Reglas exactas actuales:
+- **Hora de dormir** (`ptsDormir`, línea 554; `RULES.dormir`, línea 489): **2 pts** de 9:30 a 11:00 PM (incluye las 11:00 PM); **1 pt** de 11:00 PM a 12:30 AM; **0 pts** fuera de eso.
+- **Hora de despertar** (`ptsDespertar`; `RULES.despertar`): **CAMBIÓ 7 dic** a **2 pts** de 6:00 a 8:15 AM (incluye 8:15); **1 pt** de 8:15 a 10:00 AM (incluye 10:00); **0 pts** fuera (antes de 6:00 o después de 10:00). Antes era 5:30–6:30 = 2 y 6:30–7:30 = 1. Los puntos no se guardan: se recalculan al vuelo con la hora guardada, así que los días pasados también cambian.
+- **Horas de sueño** (`ptsSueno`, línea 583; `RULES.sueno`, línea 504): **2 pts** con 7 h o más; **1 pt** de 6 h a menos de 7 h; **0 pts** con menos de 6 h.
+- Cada categoría vale como máximo 2 pts (`CMAX`, línea 506).
+- **Pasos:**
+  1. `src/tracker.html`, `renderRows` (líneas 1131–1138): en las filas de dormir, despertar y sueño, agrega un botón ⓘ que abre una tarjeta corta con su regla. Ojo: son filas fijas (`info:true`), así que el ⓘ no debe disparar nada más.
+  2. `src/tracker.html`, debajo de las filas: un bloque plegable «Cómo se ganan los puntos» con las tres reglas de arriba y, si Pato quiere, las demás (ejercicio, comida, suplementos). Arma los números desde `RULES` para que no haya dos fuentes.
+  3. Corre `python build.py` para regenerar `tracker/index.html`. No toques `index.html` de JLP.
+  4. Publica como dice «Cómo está armado»: `git commit` → `git push` → `ssh pato@192.168.1.110 'cd ~/apps/pato-apps && git pull -q --ff-only'`.
+- **Probar:**
+  - Navegador, Tracker: tocar ⓘ de dormir y ver «9:30–11:00 PM = 2 pts; 11:00 PM–12:30 AM = 1 pt». Lo mismo con despertar y sueño.
+  - Revisar que los números del texto coincidan con los de `RULES`.
+  - iPhone: cerrar JLP por completo, volver a abrirlo y revisar el bloque en Tracker.
+- **Cuidado:**
+  - Solo se muestran las reglas; no cambies ningún umbral.
+  - Dormir y despertar salen de WHOOP, así que el texto no debe prometer que Pato los pone a mano.
+- **Duda para Pato:** (1) despertar antes de 5:30 da 0 pts hoy, ¿así está bien? (2) «cuánto vale cada punto»: ¿quieres cuántos pts suma cada categoría (máximo 2) o qué significa un punto en el total del día?
+
+#### C16 — Quitar Fede del app JLP (pedido 7 dic)
+Lo que se quita es solo la UI de Fede en `index.html`: la pestaña «Fede», el anillo de arriba a la izquierda, el chat y el micrófono de voz. NO se quita lo que usan otras funciones por detrás: `fede_orden` (palomear o editar pendientes de Condotec, Atención, depas), `fede_analizar` y `fede_resultado` (calificar tareas, calcular comida en Tracker), `fede_charla` (solo lo usaba el chat).
+- **Pasos:**
+  1. `index.html`, CSS: quitar `.fede-flota`, `.fede-dice`, `.callar` (líneas 62–77), la sección Fede (79–99: `#v-fede`, `.fede-estado`, `.globo.fede`, `.atajos-fede`), `#v-fede` en las líneas 36 y 776, y la regla `.fede-flota` de la media query (765–766). Antes de quitar `.logo` (51, 66–68) revisa con grep que nada más lo use.
+  2. `index.html`, HTML: quitar `<span class="hueco-logo">` (919), la vista `#v-fede` (1086–1095) y el bloque `#fedeFlota` (1255–1260).
+  3. `index.html`, JS: quitar el bloque del anillo (3059–3261, desde «El anillo de Fede (logo)»); el bloque del chat (2573–2619: `LSF`, `FEDE`, `escF`, `pintarFede`, `cargarFede`, `mandarFede` y sus listeners); en `ORDEN`, `NOMBRE` y `DEF` (1305–1306) quitar «fede»; en `vistas` (2412) quitar `fede:`; en `refrescar` (2567) quitar la línea de «fede». Después, la carpeta `voz/` (solo la usa el anillo) se puede borrar.
+  4. Margen del logo en Tracker y Finanzas embebidos: `build.py` líneas 188–190 (regla `html.embed .top-l{padding-left:74px}`). Quita el `padding-left` extra y corre `python build.py`, que regenera `tracker/` y `finanzas/`. Es opcional; si no, queda un hueco de 74 px.
+  5. Solo textos (opcional, Pato decide): «Fede» visible en lo que se queda. En `index.html`: 1059, 1129, 1442–1495, 1840–1875, 2087, 2126–2177, 2210–2236 («Enviando a Fede…», «No llegó a Fede»). En `src/tracker.html`: 1530–1607 («Fede está calculando…», «Fede lo calcula»). Cambiar el texto, no la función.
+- **Probar:**
+  - Navegador: abrir `index.html`; consola sin errores (sobre todo `ReferenceError`); deslizar entre pestañas sin caer en una vacía.
+  - iPhone: cerrar JLP por completo y volver a abrirlo. Inicio sin anillo ni hueco; no hay pestaña Fede. Palomear un pendiente de Condotec sigue funcionando; Condotec, Ideas, Cam y Grabadora abren igual.
+  - Tracker: escribir una comida y tomar una foto siguen calculando (usan `fede_analizar` por detrás).
+- **Cuidado:**
+  - No borrar `fede_orden`, `fede_analizar`, `fede_resultado` ni `fede_charla` del server ni de `../servidor-casa/puente/puente.py`.
+  - No tocar `camVer` (Cam), la Grabadora (su propio `MediaRecorder`) ni `sw.js` (push).
+  - Hay dos variables `FEDE`: `let FEDE` (chat, `index.html` 2575) y `const FEDE` de `src/tracker.html` 1481 (bandera de Tracker). No confundirlas.
+  - C14 (animación del panel de Fede) está en `../fede/orbe.pyw` de la laptop, no en este app: no cambia.
+  - Publicar: `git commit` → `git push` → `ssh pato@192.168.1.110 'cd ~/apps/pato-apps && git pull -q --ff-only'`. Después, cerrar y abrir JLP en el iPhone.
+  - Duda para Pato: ¿también se quita la comida por texto y foto del Tracker (la calcula Fede por detrás), o solo la pestaña y el anillo?
+
+#### C17 — Guardián del server (F1, pedido 9 dic)
+**HECHA 9 dic** (cd8e056 en servidor-casa; sync.mjs 7db6a2d en /opt/pato-whatsapp). Pasos de abajo como referencia.
+Hoy no hay nadie que diga en JLP qué pieza falla. El guardián junta los latidos de la laptop y del server, y revisa los servicios sin gastar tokens.
+- **Pasos:**
+  1. `../servidor-casa/puente/puente.py`: esquema `guardia` en Postgres. `latidos` (pieza, hora, estado, detalle, intento, próxima acción) y `episodios` (id, pieza, abierto, aviso de inicio, aviso de cierre). Herramientas `latido` (escribe) y `guardia_estado` (lee). Nada de la hoja de Google. Súbelo con `bash subir_puente.sh`.
+  2. Nuevo `../servidor-casa/puente/guardian.py`, sin IA: revisa `latidos` vencidos (pieza que pasó su plazo = callada) y el estado de pato-puente, paginas, túnel, sync WhatsApp, WHOOP y withings. Si existe el archivo PARAR o el modo mantenimiento, no avisa.
+  3. Episodios: abre uno al pasar a rojo y avisa por WhatsApp una vez. Al volver a ok avisa «recuperado» y cierra el episodio. No repite el aviso en cada pasada.
+  4. Timer `pato-guardian` cada 2 min en el server, igual que `pato-whoop` (`paginas.sh`, líneas 35–62).
+- **Probar:**
+  - `servidor.llamar("guardia_estado", {})` trae las piezas con su estado.
+  - Parar `pato-whoop` a mano: en ≤ 6 min sale un episodio abierto y un aviso. Volver a arrancarlo: llega el aviso de recuperado.
+- **Cuidado:**
+  - Toca el server y el WhatsApp: antes de tocarlo, `arquitecto` revisa `arquitectura\mapa-del-sistema.md`, y al terminar se actualiza el mapa.
+  - Si el Moto está caído, el aviso por WhatsApp no sale. Por eso el aviso de la laptop va también a Pendientes (C18).
+  - Sin teléfonos ni tokens en logs ni en `fede_orden`.
+  - Duda para Pato: ¿a qué WhatsApp llega el aviso y cuántos minutos sin latido quieres para marcar rojo?
+
+#### C18 — Latidos desde la laptop (F1, pedido 9 dic)
+- **Pasos:**
+  1. `C:\Users\jlpor\CLAUDE\moto\vigilante.py`: función `latido(pieza, estado, detalle)` por HTTPS a `https://api.jlpog.app/`, con el mismo patrón de `fede\servidor.py` (User-Agent «Fede/4», clave en `fede\clave_servidor.txt`, no imprimirla). Timeout 10 s y `try`: si falla, solo log. Piezas: laptop viva, app Claude, Moto/adb, orquestador, bot_clientes.
+  2. `vigilante.py`: vigila al server con `guardia_estado` o con la respuesta de pato-puente. Si no contesta, marca el server en rojo. Agrega campos nuevos a `vigilante_estado.json` sin quitar los que ya usa.
+  3. Nuevo `C:\Users\jlpor\CLAUDE\moto\latido.py <pieza> ok|fallo "motivo"`: manda un latido. Para tareas programadas; sin ventana (usar `oculto.vbs`).
+  4. `avisar_caida()` (línea 71) y C13: el Moto o bot caído sale como latido rojo y también como tarea. Usar una sola ruta: `tarea_aviso` de `puente.py` (línea ~314). Si C13 no está hecho, hacer C13 primero.
+- **Probar:**
+  - `python vigilante.py --seco` no escribe nada.
+  - Apagar el Wi-Fi del Moto más de 6 min: en `guardia_estado` sale «moto» en rojo. Volver a conectarlo: queda ok.
+  - `python latido.py prueba ok "hola"` aparece en `guardia_estado`.
+- **Cuidado:**
+  - Toca el Moto: pasa por `arquitecto` y el mapa del sistema, como en C17.
+  - Sin claves en logs. No tocar `PARAR` ni `lanzar.ps1`.
+  - Si la laptop está apagada no hay latidos; eso lo ve el guardián del server por ausencia.
+
+#### C19 — Panel Guardián en JLP (F1, pedido 9 dic)
+- **Pasos:**
+  1. `index.html`: tarjeta «Guardián» en Inicio, junto a la Báscula. Semáforo por pieza (verde, amarillo, rojo), hora del último OK, problema y qué se intenta. No es pestaña nueva.
+  2. Llama `servidor.llamar("guardia_estado", {})` cada 30 s, solo con la pestaña visible. Si falla, dice «sin datos» y no tumba Inicio.
+  3. Tocar una pieza en rojo abre su detalle: episodio abierto y intento.
+- **Probar:**
+  - Navegador: abrir `index.html`, consola sin errores. Parar un servicio y ver el rojo en ~30 s.
+  - iPhone: cerrar JLP por completo y volver a abrirlo.
+- **Cuidado:**
+  - Solo cambia `index.html`; no hace falta `python build.py`.
+  - Espera a C16 para no pisar el mismo bloque de Inicio.
+  - No tocar `camVer` (Cam) ni `sw.js`.
+
+#### C20 — Auto-arreglo con lista blanca (F2, pedido 9 dic)
+- **Pasos:**
+  1. En `guardian.py`: lista blanca de acciones que puede hacer solo (p. ej. reiniciar un timer caído) y tope de reinicios por hora para no hacer bucles.
+  2. Agente `mecanico` recibe el episodio y solo ejecuta lo de la lista. Lo demás sigue como aviso.
+  3. Cada acción queda en `episodios` con su resultado.
+- **Probar:** matar un timer de la lista: se reinicia y queda registrado. Uno fuera de la lista: solo avisa.
+- **Cuidado:** nada de datos de la hoja ni de Google; respeta PARAR; C17–C19 ya cerrados (9 dic), se puede empezar.
+- **Decisión de Pato (9 dic):** arregla solo con lista blanca.
+
+#### C21 — Worker «hombre muerto» con llamada (F3, pedido 9 dic)
+- **Pasos:**
+  1. Worker en Cloudflare que recibe latidos de la laptop y del server en un plazo fijo.
+  2. Si ninguno llega en ese plazo, llama a Pato por Vapi (ver `gemelo-digital\cerebro` «Llamadas por Vapi»).
+  3. Cuando vuelve el latido, la llamada no se repite.
+- **Probar:** apagar la laptop y el server (o simularlo) y ver la llamada dentro del plazo. Antes, una llamada de prueba con su «sí».
+- **Cuidado:** llamada real a Pato; los tokens los pone Pato. No empezar hasta cerrar C20.
+- **Espejo en Cloudflare (pedido 9 dic):** Pato no detalló qué replicar. Que `arquitecto` lo defina antes de tocarlo (es parte de C21, no de C20).
+
+#### C22 — Pendientes más claro: resumen, acciones directas, duplicados (pedido 9 dic)
+- **Pasos:**
+  1. `index.html`, `pintarTareas` (línea ~1699): cada tarjeta muestra solo una línea (título recortado con «…»). El texto largo y los datos van al detalle. Revisar también los pendientes de agenda (`pendientesAG`, línea ~1408).
+  2. `index.html`, `abrirTarea` (línea ~1917): el detalle completo con botones de acción directa: WhatsApp con `wa.me/52…` (quitar todo lo que no sea número, como `waDe`; el número no se escribe en pantalla), llamar con `tel:`, Maps, correo con `mailto:` y link. Reusar el patrón de `dp-wa` (línea ~2001). Si no hay dato, el botón no sale.
+  3. `../servidor-casa/puente/puente.py` (pestaña Tareas, línea 29; `tareas_para_cal`, línea ~740): detectar duplicados por texto parecido y contacto. Juntarlos marcando la fila repetida por id (sin borrar filas, sin reordenar la hoja). Súbelo con `bash subir_puente.sh`.
+  4. «Parece hecho»: `../servidor-casa/whatsapp/sync.mjs` (corrida por hora) marca el pendiente como «parece hecho» cuando el chat dice que ya se resolvió. No lo cierra: Pato confirma con un toque en `index.html` (cambia el estado por id).
+  5. Ideas propias para que se sienta viva (p. ej. contador de hoy, orden por urgencia, tarjeta de «lo que sigue»). El arquitecto propone la lista corta; Pato elige antes de programar.
+  6. **Contador Semanal / Mensual / Anual / Historial (pedido 9 dic):** `index.html`, bloque `.tar-gen` (línea 1024: `tarNum` y `tarBarra`) y `pintarTareas` (líneas ~1710–1717, donde hoy se llena `tarNum`). Hoy «General» cuenta toda la lista; cámbialo a «Semanal» con las tareas con `hecha` de lunes a domingo de la semana actual. Al picar el número, un selector con Semanal, Mensual, Anual e Historial. Mensual y Anual usan el mismo campo `hecha`. Historial: calendario (copia el patrón de la hoja de Condotec, clases `cc-dia`, línea ~435). Cada día muestra cuántas se completaron; al picarlo, lista cada tarea con su hora (de `hecha`), como timesheet. Sale de `TAR`, ya cargada: no toca el server ni la hoja.
+- **Probar:**
+  - Navegador, Pendientes: cada tarjeta ocupa una línea; tocarla abre el detalle completo.
+  - Navegador, contador: el número dice «Semanal» y suma lo hecho de lunes a hoy. Picar cambia a Mensual, Anual e Historial. En Historial, un día con tareas muestra su número; al picarlo salen las tareas con su hora. La suma de la semana debe coincidir con las hechas que se ven en la lista.
+  - En el detalle, WhatsApp abre `wa.me/52…`, llamar abre `tel:`, Maps y correo abren su app. Revisar que ningún teléfono aparezca como texto.
+  - Duplicado de prueba: se junta en una sola tarjeta. Pendiente con «parece hecho»: aparece el botón para confirmar con un toque.
+  - iPhone: cerrar JLP por completo y volver a abrirlo.
+- **Cuidado:**
+  - No escribir directo en la hoja de Google de JLP. Usar el puente y Postgres (regla de `jlp-escribir-por-puente`).
+  - Fede lee las tablas de pendientes y WhatsApp: no cambiar nombres de columnas ni el formato de las filas.
+  - No mostrar teléfonos en la app; solo van dentro del enlace `wa.me` o `tel:`.
+  - `sync.mjs` es el WhatsApp del server: antes de tocarlo, `arquitecto` revisa `arquitectura\mapa-del-sistema.md`, y al terminar se actualiza el mapa.
+  - Si `tareas_para_cal` o la pestaña truenan, se cae Pendientes. Protege el bloque nuevo con try.
+  - Publicar (commit, push y pull en el server) solo con el OK de Pato.
+  - Historial depende de que `hecha` guarde la hora. Si las tareas viejas solo tienen fecha, mostrar «sin hora» y no inventarla.
+  - Solo cambia `index.html`; no hace falta `python build.py`.
+- **Duda para Pato:** (1) ¿«parece hecho» debe salir solo cuando el chat dice «ya», «listo» o algo claro, o también con señales más flojas? (2) ¿El contador (Semanal, Mensual, Anual, Historial) cuenta también los pendientes de Condotec y de WhatsApp que se palomean, o solo tus tareas?
+
 #### C12 — Grabadora de juntas y pláticas (pedido 30 nov)
 Comparte con C11 el pipeline de audio → transcripción (Whisper) → Claude. Hacer después de C11 y reutilizar su subida de audio, su worker y su límite por llamada. Lo que sí es nuevo: la grabación larga, el resumen en 4 partes y las tareas.
 - **Pasos:**
@@ -178,9 +351,9 @@ Comparte con C11 el pipeline de audio → transcripción (Whisper) → Claude. H
 ## Plan (orden propuesto)
 
 1. **Hoy, rápido y de alto riesgo:** P1 (Cloudflare). Si se cae el dominio, se cae todo el app.
-2. **Respuestas de Pato que destraban trabajo corto:** P3, P2, P4 y P11 (login de Withings). Juntas son unos 15 min míos.
+2. **Respuestas de Pato que destraban trabajo corto:** P3, P2, P4, P11 (login de Withings, ya hecho) y P12 (OK al simulacro del guardián). Juntas son unos 15 min míos.
 3. **Ronda de pruebas en el iPhone.** Pato abre el app y manda capturas de lo que se vea mal. Eso va antes de agregar cosas nuevas.
-4. **Para Claude, de más útil a menos:** C1 → C8 → C9 → C10 → C2 → C3 → C4 → C5 → C11 (preguntas y notas de voz; 45 min, toca server, Apps Script y laptop) → C12 (grabadora de juntas; 90 min, comparte el pipeline de C11, así que después de él).
+4. **Para Claude, de más útil a menos:** C16 (quitar Fede de JLP; 10 min, pedido de Pato) → C1 → C13 (aviso de caídas en Pendientes; 10 min, solo laptop) → C17–C19 (guardián F1, hechos 9 dic) → C20 → C21 (con espejo Cloudflare) → C8 → C9 → C10 → C2 → C3 → C4 → C5 → C14 (animación del panel de Fede y de JLP; 10 min, solo laptop) → C15 (explicación de puntos en Tracker; 10 min) → C11 (preguntas y notas de voz; 45 min, toca server, Apps Script y laptop) → C12 (grabadora de juntas; 90 min, comparte el pipeline de C11, así que después de él) → C22 (Pendientes más claro, duplicados y «parece hecho»; 15+ min, toca server y WhatsApp).
 5. **Cuando Pato pueda:** P6 y P7.
 
 ## Tiempos (medidos con `tools/tiempos.py`)
@@ -199,7 +372,13 @@ Comparte con C11 el pipeline de audio → transcripción (Whisper) → Claude. H
   - el permiso de Calendar (~25 min el 19 nov);
   - conectar la extensión de Chrome.
 
-## Hecho (16–19 nov 2026)
+## Hecho (16 nov – 9 dic 2026)
+
+**9 dic 2026 (guardián F1)**
+- C17 guardián del server: esquema `guardia`, `guardian.py` cada 2 min, herramientas `latido`, `guardia_estado`, `guardia_salida_tomar`, `guardia_mantenimiento` (cd8e056 en servidor-casa; sync.mjs 7db6a2d en /opt/pato-whatsapp).
+- C18 latidos desde la laptop: `vigilante.py` manda latidos, `latido.py` para tareas programadas (sin commit de JLP).
+- C19 tarjeta Guardián en Inicio de JLP (81dc930, publicado en jlpog.app).
+- Estado al publicar: 20 verdes, 1 rojo (tarea Windows Disponibilidad Condotec, error 0x8007010B, ya existía), 2 grises (CPAP apagada, Withings esperando su corrida).
 
 **Inicio y general**
 - Anillo de Fede arriba a la izquierda en todas las pestañas, siempre animado. Toque = micrófono on/off, doble toque = cancelar, «cancela» lo calla. Ya no hay pestaña Fede.

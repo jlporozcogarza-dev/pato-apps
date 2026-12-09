@@ -707,6 +707,57 @@ header .ajustes{visibility:hidden} /* en Inicio se usa el fijo de arriba a la de
 .tarea.vence{border-color:color-mix(in srgb,var(--st-crit) 60%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--st-crit) 22%,transparent),rgba(255,255,255,.02));
   box-shadow:0 0 18px -6px color-mix(in srgb,var(--st-crit) 60%,transparent),inset 0 1px 0 rgba(255,255,255,.10)}
 .tarea.vence .chk i{border-color:color-mix(in srgb,var(--st-crit) 80%,#fff)}
+/* pendientes vivos: una línea, antigüedad que se calienta, chips, deslizar */
+.tarea{touch-action:pan-y;position:relative}
+.tarea .txt b.una{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tarea .txt small.vida{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.tarea .vida .edad{font-style:normal;color:var(--muted)}
+.tarea .vida .chip{font-style:normal;font:600 10.5px/1 var(--sans);padding:3px 7px;border-radius:99px;background:rgba(255,255,255,.10);color:var(--fg)}
+.tarea .vida .chip.ph{background:color-mix(in srgb,var(--c10) 30%,transparent)}
+.tarea.tibia:not(.vence){border-color:color-mix(in srgb,#ffb020 32%,transparent);background:linear-gradient(150deg,color-mix(in srgb,#ffb020 9%,transparent),rgba(255,255,255,.02))}
+.tarea.tibia:not(.vence) .vida .edad{color:color-mix(in srgb,#ffb020 80%,var(--fg))}
+.tarea.caliente:not(.vence){border-color:color-mix(in srgb,#ff6a00 55%,transparent);background:linear-gradient(150deg,color-mix(in srgb,#ff6a00 16%,transparent),rgba(255,255,255,.02));box-shadow:0 0 14px -8px #ff6a00,inset 0 1px 0 rgba(255,255,255,.10)}
+.tarea.caliente:not(.vence) .vida .edad{color:#ff9a55}
+.tarea.desliza{transition:none}
+.tarea.suelta{transition:transform .22s ease,opacity .22s}
+.tarea.sw-hecho{border-color:color-mix(in srgb,var(--c10) 70%,transparent)}
+.tarea.sw-manana{border-color:color-mix(in srgb,#ffb020 70%,transparent)}
+.hoy-toca{margin-top:14px;padding:10px 10px 12px;border-radius:24px;border:1px solid color-mix(in srgb,var(--c10) 35%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--c10) 10%,transparent),rgba(255,255,255,.02))}
+.hoy-toca>h3{margin:2px 6px 9px;font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--c10)}
+.hoy-toca .renglones{display:grid;gap:8px}
+.vida-acc{display:flex;gap:8px;margin:0 0 14px}
+.vida-acc[hidden],.vida-ph[hidden],.vida-dups[hidden]{display:none}
+.vida-acc button,.vida-ph button,.vida-dups button{min-height:50px;padding:0 16px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:var(--fg);font:500 15px var(--sans);cursor:pointer}
+.vida-acc button{flex:1}
+.vida-acc button:active,.vida-ph button:active,.vida-dups button:active{transform:scale(.97)}
+.vida-ph{margin:0 0 14px;padding:12px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c10) 40%,transparent);background:color-mix(in srgb,var(--c10) 8%,transparent)}
+.vida-ph p{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.vida-ph q{display:block;margin:0 0 10px;font-size:15px;line-height:1.35;quotes:"\201C" "\201D"}
+.vida-ph .dos{display:flex;gap:8px}
+.vida-ph .dos button{flex:1}
+.vida-ph .dos button[data-ph="si"]{background:var(--c10);color:var(--c60);border-color:transparent;font-weight:600}
+.vida-dups{margin:0 0 14px;display:grid;gap:8px}
+.vida-dups p{margin:0;font-size:13px;color:var(--muted)}
+.vida-dups div{display:flex;align-items:center;gap:10px}
+.vida-dups span{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tar-gen button#tarGen{margin:-12px 0 -12px -6px;padding:12px 10px 12px 6px;min-height:44px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;display:flex;align-items:center;gap:5px}
+.tar-gen button#tarGen::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.hi-mes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.hi-mes b{font:600 16px var(--sans);text-transform:capitalize}
+.hi-mes button{width:48px;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:var(--fg);font-size:22px;cursor:pointer}
+.hi-sem,.hi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.hi-sem span{text-align:center;font-size:11px;color:var(--muted);padding-bottom:4px}
+.hi-grid button,.hi-grid i{aspect-ratio:1;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--fg);font:500 13px var(--sans);display:grid;place-items:center;position:relative;cursor:pointer;padding:0}
+.hi-grid i{visibility:hidden}
+.hi-grid button small{position:absolute;right:5px;bottom:3px;font:600 10px/1 var(--sans)}
+.hi-grid button[aria-pressed=true]{outline:2px solid var(--c10)}
+.hi-grid button.hoy-d{border-color:color-mix(in srgb,var(--c10) 60%,transparent)}
+.hi-lista{margin-top:14px;display:grid;gap:8px}
+.hi-lista h3{margin:0 0 2px}
+.hi-lista div{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:14px}
+.hi-lista div em{font-style:normal;flex:none;color:var(--muted);font-size:12px;min-width:56px}
+.hi-lista div span{flex:1;min-width:0;overflow-wrap:anywhere}
+.hi-lista div small{flex:none;color:var(--muted);font-size:11px}
 .renglon.at{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:transform .2s}
 .renglon.at:active{transform:scale(.98)}
 #atDesc,.caja-txt{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--fg);font:400 16px/1.4 var(--sans);resize:vertical;outline:none}
@@ -1021,7 +1072,7 @@ input[type=checkbox]{accent-color:var(--c10)}
 <section class="tar-prog glass" aria-label="Avance de tus tareas">
   <div class="fila"><span class="hechas-n"><b class="num" id="tarHoyNum">–</b><small>de hoy</small></span><span class="sig" id="tarSig"></span></div>
   <span class="medidor"><i id="tarHoyBarra"></i></span>
-  <div class="tar-gen"><span>General</span><b id="tarNum">–</b><span class="medidor"><i id="tarBarra"></i></span></div>
+  <div class="tar-gen"><button type="button" id="tarGen" aria-label="Cambiar el periodo del contador"><span id="tarGenEt">Semanal</span></button><b id="tarNum">–</b><span class="medidor"><i id="tarBarra"></i></span></div>
 </section>
 <form class="tar-nueva glass" id="tarForm" autocomplete="off">
   <div class="tar-linea"><input id="tarNueva" placeholder="Nueva tarea…" aria-label="Nueva tarea" maxlength="140" enterkeyhint="done">
@@ -1128,6 +1179,9 @@ input[type=checkbox]{accent-color:var(--c10)}
   <h2 id="pendTitulo"></h2>
   <p class="sub" id="pendSub"></p>
   <textarea id="pendTexto" class="caja-txt" rows="3" maxlength="400" aria-label="Pendiente"></textarea>
+  <div class="vida-acc" id="pdAcc" hidden></div>
+  <div class="vida-ph" id="pdPh" hidden></div>
+  <div class="vida-dups" id="pdDups" hidden></div>
   <label class="otro-dia">Fecha límite<input type="date" id="pendFecha"></label>
   <div class="fila"><button id="pendGuardar" disabled>Guardar cambios</button><button class="listo" id="pendHecho">Hecho ✓</button></div>
   <p class="at-estado" id="pendEstado" role="status"></p>
@@ -1174,9 +1228,22 @@ input[type=checkbox]{accent-color:var(--c10)}
   <h2 id="tfTitulo">Pendiente</h2>
   <p class="tf-txt" id="tfTxt"></p>
   <div class="tf-meta" id="tfMeta"></div>
+  <div class="vida-acc" id="tfAcc" hidden></div>
+  <div class="vida-ph" id="tfPh" hidden></div>
+  <div class="vida-dups" id="tfDups" hidden></div>
   <h3>Dónde revisarlo</h3>
   <div class="tf-enl" id="tfEnl"></div>
   <div class="fila"><button id="tfFecha">Cambiar fecha</button><button class="listo" id="tfHecha">Hecha ✓</button></div>
+</section>
+<section class="hoja" id="hojaHist" role="dialog" aria-modal="true" aria-labelledby="hiTitulo" aria-hidden="true">
+  <div class="asa" aria-hidden="true"></div>
+  <button class="cerrar-hoja" data-cerrar-hoja aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="hiTitulo">Historial</h2>
+  <p class="sub" id="hiSub"></p>
+  <div class="hi-mes"><button type="button" id="hiAnt" aria-label="Mes anterior">‹</button><b id="hiMes"></b><button type="button" id="hiSig" aria-label="Mes siguiente">›</button></div>
+  <div class="hi-sem" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+  <div class="hi-grid" id="hiGrid"></div>
+  <div class="hi-lista" id="hiDia"></div>
 </section>
 <section class="hoja" id="hojaFecha" role="dialog" aria-modal="true" aria-labelledby="fechaTitulo" aria-hidden="true">
   <div class="asa" aria-hidden="true"></div>
@@ -1420,6 +1487,7 @@ const pendDe = dia => verCat("condo") ? pendientesAG().filter(p => p.fecha === d
 function abrirPend(n){
   pendSel = pendientesAG().find(p => String(p.n) === String(n)); if (!pendSel) return;
   $("pendTitulo").textContent = "Pendiente " + pendSel.n; $("pendSub").textContent = [pendSel.depas, pendSel.estado, pendSel.prioridad].filter(Boolean).join(" · ");
+  pintarVida("pd", claveP(pendSel), () => mandarPend(true));
   $("pendTexto").value = pendSel.texto; $("pendFecha").value = pendSel.fecha || ""; $("pendEstado").textContent = ""; $("pendGuardar").disabled = true;
   hoja($("hojaPend"), true);
 }
@@ -1428,7 +1496,7 @@ $("pendTexto").addEventListener("input", () => $("pendGuardar").disabled = !pend
 $("pendFecha").addEventListener("change", () => $("pendGuardar").disabled = !pendCambio());
 const dma = f => f ? f.slice(8) + "/" + f.slice(5, 7) + "/" + f.slice(0, 4) : "";
 /* Instantáneo: el cambio se ve al momento y se manda por detrás (WhatsApp → server; hoja → server por el puente). Solo si falla avisa y regresa. */
-function mandarPend(hecho, pIn){
+function mandarPend(hecho, pIn, fForz){
   const p = pIn || pendSel, c = cfg(); if (!p || !c) return;
   if (p.estado === "WhatsApp"){ // sale de tus chats (pato-server), no de la hoja de Inquilinos: solo se puede cerrar
     if (!hecho){ $("pendEstado").textContent = "Este pendiente salió de WhatsApp: solo se puede marcar como hecho."; return; }
@@ -1439,7 +1507,7 @@ function mandarPend(hecho, pIn){
     api(c, "wa_hecho", { id:String(p.n).slice(1) }).catch(err => { AG.pendientes = antes; pintarAgenda(); aviso("No se pudo cerrar: " + err.message); });
     return;
   }
-  const texto = pIn ? p.texto : $("pendTexto").value.trim(), fecha = pIn ? (p.fecha || "") : $("pendFecha").value;
+  const texto = pIn ? p.texto : $("pendTexto").value.trim(), fecha = fForz !== undefined ? fForz : pIn ? (p.fecha || "") : $("pendFecha").value;
   const cTexto = !hecho && !!texto && texto !== p.texto, cFecha = !hecho && fecha !== (p.fecha || "");
   if (!hecho && !cTexto && !cFecha) return;
   const orden = { accion:"pendiente", n:p.n, texto_actual:p.texto, hecho:!!hecho };
@@ -1531,12 +1599,12 @@ function evConLocal(lista){
   [evLocal.b, evLocal.e].forEach(m => Object.keys(m).forEach(k => { if (ahora - (m[k].t || 0) > 864e5) delete m[k]; }));   // a las 24 h se olvida
   return lista.filter(e => !evLocal.b[e.id]).map(e => evLocal.e[e.id] ? { ...e, ...evLocal.e[e.id].p } : e);
 }
-function aviso(txt, deshacer){
+function aviso(txt, deshacer, ms){
   let el = $("avisoFlota");
   if (!el){ el = document.createElement("div"); el.id = "avisoFlota"; el.setAttribute("role", "status"); document.body.appendChild(el); }
   el.innerHTML = `<span>${esc(txt)}</span>` + (deshacer ? '<button type="button">Deshacer</button>' : "");
   if (deshacer) el.querySelector("button").onclick = () => { el.classList.remove("on"); deshacer(); };
-  el.classList.add("on"); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove("on"), deshacer ? 4000 : 3500);
+  el.classList.add("on"); clearTimeout(aviso.t); aviso.t = setTimeout(() => el.classList.remove("on"), ms || (deshacer ? 4000 : 3500));
 }
 const evPorMandar = new Map();   // id → { x, timer } (borrados esperando el «Deshacer»)
 async function evMandar(x){
@@ -1655,7 +1723,7 @@ async function apiT(c, tool, input){
 }
 function leerTareas(filas){
   return filas.slice(1).map(r => ({ id:sinApostrofo(r[0]), t:sinApostrofo(r[1]), det:sinApostrofo(r[2]), nv:Math.min(5, Math.max(1, Math.round(num(r[3])) || 3)),
-    tiempo:sinApostrofo(r[4]), orden:num(r[5]), estado:sinApostrofo(r[6]).toLowerCase() === "hecha" ? "hecha" : "pendiente", hecha:sinApostrofo(r[7]),
+    tiempo:sinApostrofo(r[4]), orden:num(r[5]), estado:sinApostrofo(r[6]).toLowerCase() === "hecha" ? "hecha" : "pendiente", hecha:sinApostrofo(r[7]), agregada:sinApostrofo(r[8]),
     fecha:/^\d{4}-\d{2}-\d{2}/.test(sinApostrofo(r[9])) ? sinApostrofo(r[9]).slice(0, 10) : "" }))
     .filter(x => x.id && x.t);
 }
@@ -1696,15 +1764,31 @@ function etiquetaFecha(f){
 }
 const LSGT = "jlp-tareas-cerradas";
 let gruposCerrados = new Set((() => { try{ return JSON.parse(localStorage.getItem(LSGT) || '["hechas"]'); }catch(e){ return ["hechas"]; } })());
+/* Pendientes vivos: la clave de cada pendiente (T:<id> en Tareas, P:<n> en la agenda) y lo que el server sabe de él (AG.meta). Sin meta todo se ve como antes. */
+const claveT = id => "T:" + id;
+const claveP = p => (p && p.clave) || "P:" + (p && p.n);
+const metaDe = k => { const m = AG && AG.meta && AG.meta[k]; return m && typeof m === "object" ? m : {}; };
+function diasDesde(s){
+  if (!s) return -1;
+  const t = Date.parse(String(s).length <= 16 ? String(s).replace(" ", "T") : s);
+  if (!isFinite(t)) return -1;
+  const d0 = new Date(t), a = new Date(); d0.setHours(0, 0, 0, 0); a.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((a - d0) / 864e5));
+}
 function pintarTareas(forzar){
   if (!TAR){ return; }
-  const lista = conCola(TAR), firma = JSON.stringify(lista) + "|" + verTodasHechas + "|" + hoy + "|" + JSON.stringify(AG && pendientesAG());
+  const lista = conCola(TAR), firma = JSON.stringify(lista) + "|" + verTodasHechas + "|" + hoy + "|" + JSON.stringify(AG && pendientesAG()) + "|" + JSON.stringify(AG && AG.meta || null);
   if (!forzar && (tarOcupado || firma === tarPintado)) return; // sin cambios o a media animación: no se redibuja
   tarPintado = firma;
   const prioNv = p => ({ alta:2, media:3, baja:4 })[(p.prioridad || "").toLowerCase()] || 3;
   const cond = (typeof pendientesAG === "function" && AG ? pendientesAG() : []).map(p => ({ id:"cond-" + p.n, cond:p, t:p.texto,
     det:["Condotec", p.estado === "WhatsApp" ? "WhatsApp" : "", p.depas].filter(Boolean).join(" · "), nv:prioNv(p), tiempo:"", orden:999, estado:"pendiente", fecha:p.fecha || "" }));
-  const pend = [...lista.filter(x => x.estado !== "hecha"), ...cond].sort(ordenTareas);
+  cond.forEach(x => { x.clave = claveP(x.cond); });
+  const pendTodas = [...lista.filter(x => x.estado !== "hecha"), ...cond].sort(ordenTareas);
+  const claveDe = x => x.cond ? claveP(x.cond) : claveT(x.id);
+  const abiertas = new Set(pendTodas.map(claveDe));
+  // las repetidas no se pintan (si su principal sigue abierta); la principal lleva "×2"
+  const pend = pendTodas.filter(x => { const d = metaDe(claveDe(x)).dup_de; return !(d && abiertas.has(d)); });
   const hechas = lista.filter(x => x.estado === "hecha").sort((a, b) => (b.hecha || "").localeCompare(a.hecha || ""));
   const total = lista.length;
   // Hoy: lo que tiene fecha de hoy o ya venció, más lo que se hizo hoy de eso. Se llena al terminar todo lo del día; mañana empieza de nuevo.
@@ -1712,25 +1796,34 @@ function pintarTareas(forzar){
   const hoyHechas = deHoy.filter(x => x.estado === "hecha").length;
   const poner = (id, txt) => { const n = $(id); if (n.innerHTML !== txt){ n.innerHTML = txt; n.classList.remove("nuevo"); void n.offsetWidth; n.classList.add("nuevo"); } };
   poner("tarHoyNum", deHoy.length ? `${hoyHechas}<sup>/${deHoy.length}</sup>` : "–");
-  poner("tarNum", `${hechas.length}/${total}`);
+  pintarContador();
   $("tarHoyBarra").parentElement.style.setProperty("--p", deHoy.length ? Math.max(hoyHechas ? 3 : 0, hoyHechas / deHoy.length * 100) : 0);
   $("tarHoyBarra").parentElement.classList.toggle("lleno", !!deHoy.length && hoyHechas === deHoy.length);
-  $("tarBarra").parentElement.style.setProperty("--p", total ? Math.max(hechas.length ? 3 : 0, hechas.length / total * 100) : 0);
   $("tarSig").innerHTML = !total ? "Sin tareas todavía."
     : deHoy.length && hoyHechas === deHoy.length ? "<b>Hoy, todo listo</b>" + (pend.length ? "Sigue: " + esc(pend[0].t) : "No queda ninguna pendiente.")
     : !deHoy.length && pend.length ? `Nada para hoy · sigue<b>${esc(pend[0].t)}</b>`
     : pend.length ? `Sigue<b>${esc(pend[0].t)}</b>` : "<b>Todo listo</b>No queda ninguna pendiente.";
   const fila = x => {
     const et = etiquetaFecha(x.fecha), vence = et && et[1] === "rojo";
-    if (x.cond) return `<div class="tarea cond${vence ? " vence" : ""}" data-pend="${esc(x.cond.n)}">` +
+    const k = claveDe(x), m = metaDe(k), dias = diasDesde(x.cond ? x.cond.creado : x.agregada);
+    const nd = (Array.isArray(m.dups) ? m.dups : []).filter(d => abiertas.has(d)).length;
+    const chips = (nd ? `<em class="chip">×${nd + 1}</em>` : "") + (m.ph ? `<em class="chip ph">¿Ya está?</em>` : "") +
+      (dias >= 1 ? `<em class="edad">hace ${dias} ${dias === 1 ? "día" : "días"}</em>` : "");
+    const edad = dias >= 7 ? " caliente" : dias >= 3 ? " tibia" : "";
+    const titulo = esc(m.r ? String(m.r).slice(0, 60) : x.t), vida = chips ? `<small class="vida">${chips}</small>` : "";
+    const cuando = et ? `<span class="cuando ${et[1]}">${vence ? "! " : ""}${esc(et[0])}</span>` : "";
+    if (x.cond) return `<div class="tarea cond${vence ? " vence" : ""}${edad}" data-pend="${esc(x.cond.n)}" data-clave="${esc(k)}">` +
       `<button class="chk" data-pend-hecho="${esc(x.cond.n)}" aria-label="Marcar como hecho: ${esc(x.t)}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>` +
-      `<span class="txt"><b>${esc(x.t)}</b><small>${esc(x.det)}</small></span>` +
-      (et ? `<span class="cuando ${et[1]}">${vence ? "! " : ""}${esc(et[0])}</span>` : "") + `</div>`;
-    return `<div class="tarea${vence ? " vence" : ""}" data-tarea="${esc(x.id)}">` +
+      `<span class="txt"><b class="una">${titulo}</b>${vida}</span>${cuando}</div>`;
+    return `<div class="tarea${vence ? " vence" : ""}${edad}" data-tarea="${esc(x.id)}" data-clave="${esc(k)}">` +
       `<button class="chk" data-palomear="${esc(x.id)}" aria-label="Marcar como hecha: ${esc(x.t)}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>` +
-      `<span class="txt"><b>${esc(x.t)}</b><small>Nivel ${x.nv}${x.tiempo ? " · " + esc(x.tiempo) : ""}${x.det ? " · " + esc(x.det) : ""}</small></span>` +
-      (et ? `<span class="cuando ${et[1]}">${vence ? "! " : ""}${esc(et[0])}</span>` : "") + `</div>`;
+      `<span class="txt"><b class="una">${titulo}</b>${vida}</span>${cuando}</div>`;
   };
+  // Hoy toca: las 3 de lo vencido o de hoy (luego prioridad alta y nivel), sin repetidas ni "¿ya está?"
+  const alta = x => x.cond ? /alta/i.test(x.cond.prioridad || "") : false;
+  const hoyToca = pend.filter(x => x.fecha && x.fecha <= hoy && !metaDe(claveDe(x)).ph)
+    .sort((a, b) => (a.fecha < hoy ? 0 : 1) - (b.fecha < hoy ? 0 : 1) || alta(b) - alta(a) || a.nv - b.nv).slice(0, 3);
+  const bloqueHoy = hoyToca.length ? `<div class="hoy-toca"><h3>Hoy toca</h3><div class="renglones">${hoyToca.map(fila).join("")}</div></div>` : "";
   // Grupos que se abren y se cierran (se recuerda en el teléfono); dentro de cada uno, de la más sencilla a la más pesada
   const manana = sumaDias(hoy, 1), GRUPOS_T = [
     ["vencidas", "Vencidas", x => x.fecha && x.fecha < hoy],
@@ -1738,7 +1831,7 @@ function pintarTareas(forzar){
     ["manana", "Mañana", x => x.fecha === manana],
     ["proximas", "Próximas", x => x.fecha && x.fecha > manana],
     ["sin", "Sin fecha", x => !x.fecha]];
-  $("tarLista").innerHTML = pend.length ? GRUPOS_T.map(([k, nombre, es]) => {
+  $("tarLista").innerHTML = pend.length ? bloqueHoy + GRUPOS_T.map(([k, nombre, es]) => {
     const g = pend.filter(es); if (!g.length) return "";
     return `<details class="tar-grupo-c${k === "vencidas" ? " rojo" : ""}" data-grupo="${k}"${gruposCerrados.has(k) ? "" : " open"}>` +
       `<summary><span>${nombre}</span><b>${g.length}</b><i aria-hidden="true"></i></summary><div class="renglones">${g.map(fila).join("")}</div></details>`;
@@ -1752,6 +1845,23 @@ function pintarTareas(forzar){
     `<span class="txt"><b>${esc(x.t)}</b><small>${esc(cuandoHecha(x.hecha) ? "Hecha " + cuandoHecha(x.hecha) : "Hecha")}</small></span>` +
     `<button class="regresar" data-regresar="${esc(x.id)}" aria-label="Regresar a pendientes: ${esc(x.t)}">Regresar</button></div>`).join("") +
     (hechas.length > 5 ? `<button class="mas-hechas" data-ver-hechas>${verTodasHechas ? "Ver menos" : "Ver las " + hechas.length}</button>` : "");
+  autoCerrar(pend);
+}
+/* Lo que el server marca como ya cerrado solo (ph_auto, p. ej. una alerta de guardia que ya se resolvió): se palomea al cargar, con Deshacer. Solo tareas propias. */
+const LSAC = "jlp-autocerrados";
+function autoCerrar(pend){
+  if (!cfg()) return;
+  const ya = lsLeer(LSAC, []), nuevos = pend.filter(x => !x.cond && metaDe(claveT(x.id)).ph_auto && !ya.includes(claveT(x.id)));
+  if (!nuevos.length) return;
+  lsPoner(LSAC, ya.concat(nuevos.map(x => claveT(x.id))).slice(-200));
+  setTimeout(() => {
+    nuevos.forEach(x => cambiarTarea(x.id, "hecha"));
+    pintarTareas(true);
+    const una = nuevos.length === 1;
+    aviso(una ? "Se cerró solo: " + String(metaDe(claveT(nuevos[0].id)).r || nuevos[0].t).slice(0, 40) : "Se cerraron solas " + nuevos.length, () => {
+      nuevos.forEach(x => cambiarTarea(x.id, "pendiente")); pintarTareas(true); histRefrescar();
+    }, 5000);
+  }, 400);
 }
 function sinConexionT(msg){ if (!TAR) $("tarLista").innerHTML = `<p class="nota">${msg}</p>`; }
 function cargarTareas(c){
@@ -1800,7 +1910,7 @@ function encolar(op){
   colaT = colaT.filter(o => !(o.id === op.id && tipoOp(o) === tipoOp(op) && tipoOp(op) !== "nueva")).concat(op); lsPoner(LSTC, colaT);
   const c = cfg(); if (c) enviarCola(c);
 }
-function cambiarTarea(id, estado){ encolar({ tipo:"estado", id, estado, hecha:estado === "hecha" ? ahoraTxt() : "" }); if (AG){ pintarCal(); pintarDia(); } }
+function cambiarTarea(id, estado){ histRefrescar(); encolar({ tipo:"estado", id, estado, hecha:estado === "hecha" ? ahoraTxt() : "" }); if (AG){ pintarCal(); pintarDia(); } }
 function ponerFecha(id, fecha){ encolar({ tipo:"fecha", id, fecha:fecha || "" }); pintarTareas(true); if (AG){ pintarCal(); pintarDia(); } }
 
 /* Agregar: el título basta; la descripción es para que Fede sepa qué tan pesada es y la acomode (nivel 1-5). */
@@ -1815,7 +1925,7 @@ $("tarCuandoNueva").addEventListener("click", e => {
 $("tarForm").addEventListener("submit", e => {
   e.preventDefault();
   const t = $("tarNueva").value.trim(), det = $("tarDesc").value.trim(); if (!t) return;
-  const tarea = { id:"app-" + Date.now().toString(36), t, det, nv:3, tiempo:"", orden:NaN, estado:"pendiente", hecha:"", fecha:fechaNueva };
+  const tarea = { id:"app-" + Date.now().toString(36), t, det, nv:3, tiempo:"", orden:NaN, estado:"pendiente", hecha:"", agregada:ahoraTxt(), fecha:fechaNueva };
   if (!TAR) TAR = [];
   encolar({ tipo:"nueva", id:tarea.id, tarea });
   $("tarNueva").value = ""; $("tarDesc").value = ""; $("tarAgregar").disabled = true; $("tarExtra").hidden = true; $("tarNueva").blur();
@@ -1903,7 +2013,7 @@ function enlacesDe(x){
   const txt = x.t + " " + (x.det || ""), out = [];
   const sinIds = v => String(v || "").replace(/\b\d{3}-\d{7}-\d{7}\b/g, " ");   // que un número de pedido no parezca teléfono
   const wa = /whatsapp|\+52|\btel/i.test(txt) ? (waDe(sinIds(x.det)) || waDe(sinIds(x.t))) : "";
-  if (wa) out.push({ i:"💬", t:"Abrir el chat de WhatsApp", u:"https://wa.me/" + wa, sub:"+" + wa });
+  if (wa) out.push({ i:"💬", t:"Abrir el chat de WhatsApp", u:"https://wa.me/" + wa, sub:"Chat", wa:true });
   (txt.match(/https?:\/\/[^\s)]+/g) || []).forEach(u => out.push({ i:"🔗", t:"Abrir el enlace", u, sub:u }));
   let marca = false;
   ENLACES.forEach(([re, i, t, u]) => { const m = txt.match(re); if (m && !/claude|calendar/.test(u)) marca = true; if (m) out.push({ i, t, u:u.replace("{1}", encodeURIComponent(m[1] || "")), sub:new URL(u.replace("{1}", m[1] || "")).hostname.replace(/^www\./, "") }); });
@@ -1921,15 +2031,19 @@ function abrirTarea(id){
   $("tfTxt").textContent = x.t;
   const et = etiquetaFecha(x.fecha);
   $("tfMeta").innerHTML = [`Nivel ${x.nv}`, x.tiempo, et ? et[0] : "Sin fecha", x.det].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join("");
-  const es = enlacesDe(x);
+  pintarVida("tf", claveT(id), () => $("tfHecha").click());
+  const conWa = (Array.isArray(metaDe(claveT(id)).acc) ? metaDe(claveT(id)).acc : []).includes("wa");
+  waLocal = "";
+  const es = enlacesDe(x).filter(e => !(e.wa && conWa));
   $("tfEnl").innerHTML = es.length ? es.map(e => e.interno
       ? `<a href="#${esc(e.interno)}" data-interno="${esc(e.interno)}"><i>${e.i}</i><span><b>${esc(e.t)}</b><small>${esc(e.sub)}</small></span></a>`
+      : e.wa ? (waLocal = e.u, `<a href="#" data-wa-local><i>${e.i}</i><span><b>${esc(e.t)}</b><small>${esc(e.sub)}</small></span></a>`)   // el número no queda en el DOM
       : `<a href="${esc(e.u)}" target="_blank" rel="noopener"><i>${e.i}</i><span><b>${esc(e.t)}</b><small>${esc(e.sub)}</small></span></a>`).join("")
     : '<p class="tf-sin">No encontré a dónde mandarte; es algo para hacer tú.</p>';
   $("tfHecha").hidden = x.estado === "hecha"; $("tfFecha").hidden = x.estado === "hecha";
   hoja($("hojaTarea"), true); $("hojaTarea").scrollTop = 0;
 }
-$("tfEnl").addEventListener("click", e => { const a = e.target.closest("[data-interno]"); if (!a) return; e.preventDefault(); cerrarHojas(); ir(a.dataset.interno); });
+$("tfEnl").addEventListener("click", e => { const w = e.target.closest("[data-wa-local]"); if (w){ e.preventDefault(); if (waLocal) location.href = waLocal; return; } const a = e.target.closest("[data-interno]"); if (!a) return; e.preventDefault(); cerrarHojas(); ir(a.dataset.interno); });
 $("tfFecha").onclick = () => { const id = tareaFicha; cerrarHojas(); setTimeout(() => abrirFecha(id), 250); };
 $("tfHecha").onclick = () => { const id = tareaFicha; cerrarHojas(); if (navigator.vibrate) navigator.vibrate(12); cambiarTarea(id, "hecha"); pintarTareas(true); };
 $("tarLista").addEventListener("click", e => {
@@ -1973,6 +2087,183 @@ $("tarHechasCaja").addEventListener("click", e => {
   const b = e.target.closest("[data-regresar]"); if (!b) return;
   cambiarTarea(b.dataset.regresar, "pendiente"); pintarTareas(true);
 });
+
+/* ---------- Pendientes vivos: ficha con acciones, ¿ya está?, repetidas, deslizar, contador por periodo e historial ---------- */
+let fichaClave = "", fichaHecho = null, fichaPref = "", waLocal = "";
+function textoDeClave(k){
+  if (k.startsWith("T:")){ const x = conCola(TAR || []).find(t => claveT(t.id) === k); if (x) return x.t; }
+  else { const p = pendientesAG().find(q => claveP(q) === k); if (p) return p.texto; }
+  return String(metaDe(k).r || "Repetida");
+}
+function metaLocal(k, cambio){ if (!AG) return; AG.meta = AG.meta || {}; AG.meta[k] = { ...(AG.meta[k] || {}), ...cambio }; lsPoner(LSAG, AG); }
+function pintarVida(pref, k, hecho){
+  fichaClave = k; fichaHecho = hecho; fichaPref = pref;
+  const m = metaDe(k), acc = Array.isArray(m.acc) ? m.acc : [], NOM = { wa:"WhatsApp", tel:"Llamar", maps:"Maps" };
+  const A = $(pref + "Acc"), P = $(pref + "Ph"), D = $(pref + "Dups");
+  A.innerHTML = ["wa", "tel", "maps"].filter(t => acc.includes(t)).map(t => `<button type="button" data-acc="${t}">${NOM[t]}</button>`).join("");
+  A.hidden = !A.innerHTML;
+  P.innerHTML = m.ph ? `<p>Parece que ya se hizo</p>${m.ev ? `<q>${esc(String(m.ev).slice(0, 120))}</q>` : ""}<div class="dos"><button type="button" data-ph="si">Sí, ya</button><button type="button" data-ph="no">No, sigue</button></div>` : "";
+  P.hidden = !m.ph;
+  const dups = (Array.isArray(m.dups) ? m.dups : []).filter(d => (metaDe(d).dup_de) === k);
+  D.innerHTML = dups.length ? `<p>Repetidas (juntas en este pendiente)</p>` + dups.map(d => `<div><span>${esc(textoDeClave(d))}</span><button type="button" data-sep="${esc(d)}">Separar</button></div>`).join("") : "";
+  D.hidden = !dups.length;
+}
+function irAccion(k, tipo){
+  const c = cfg(); if (!c) return;
+  api(c, "accion_ir", { clave:k, tipo }).then(r => {
+    if (!r || !r.url) throw new Error((r && r.error) || "sin enlace");
+    if (r.nota){ aviso(String(r.nota).slice(0, 80), null, 2500); setTimeout(() => { location.href = r.url; }, 1200); } else location.href = r.url;
+  }).catch(() => aviso("No pude abrirlo ahora."));
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-acc]"); if (a){ irAccion(fichaClave, a.dataset.acc); return; }
+  const f = e.target.closest("[data-ph]");
+  if (f){
+    const k = fichaClave;
+    if (f.dataset.ph === "si"){ if (fichaHecho) fichaHecho(); return; }
+    const antes = metaDe(k).ph; metaLocal(k, { ph:false }); pintarVida(fichaPref, k, fichaHecho); pintarTareas(true);
+    const c = cfg(); if (c) api(c, "pend_marca", { clave:k, accion:"no_sigue" }).catch(() => { metaLocal(k, { ph:antes }); pintarTareas(true); aviso("No se pudo guardar."); });
+    return;
+  }
+  const sp = e.target.closest("[data-sep]");
+  if (sp){
+    const rep = sp.dataset.sep, k = fichaClave, antes = metaDe(rep).dup_de, dupsK = metaDe(k).dups;
+    metaLocal(rep, { dup_de:null }); metaLocal(k, { dups:(Array.isArray(dupsK) ? dupsK : []).filter(d => d !== rep) });
+    pintarVida(fichaPref, k, fichaHecho); pintarTareas(true);
+    const c = cfg(); if (c) api(c, "pend_marca", { clave:rep, accion:"separar" }).catch(() => { metaLocal(rep, { dup_de:antes }); metaLocal(k, { dups:dupsK }); pintarTareas(true); aviso("No se pudo separar."); });
+  }
+});
+
+/* Deslizar tarjetas: derecha = hecho, izquierda = mañana (las de WhatsApp no tienen mañana). Umbral 80 px; aviso de 5 s con Deshacer. */
+(function(){
+  const L = $("tarLista"); let est = null, lado = false;
+  const esW = row => { const p = row.dataset.pend; return !!p && /^W/i.test(p); };
+  const quitar = row => { row.classList.remove("sw-hecho", "sw-manana"); };
+  L.addEventListener("pointerdown", e => {
+    est = null; const row = e.target.closest(".tarea");
+    if (!row || e.target.closest(".chk,button,a") || e.isPrimary === false) return;
+    est = { row, x:e.clientX, y:e.clientY, dx:0, h:false, id:e.pointerId };
+  });
+  L.addEventListener("pointermove", e => {
+    if (!est || e.pointerId !== est.id) return;
+    const dx = e.clientX - est.x, dy = e.clientY - est.y;
+    if (!est.h){
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ est = null; return; }
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (dx < 0 && esW(est.row)){ est = null; return; }
+      est.h = true; lado = true; est.row.classList.add("desliza");
+      try{ L.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    est.dx = dx; est.row.style.transform = `translateX(${dx}px)`; est.row.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / 400));
+    est.row.classList.toggle("sw-hecho", dx >= 80); est.row.classList.toggle("sw-manana", dx <= -80);
+  });
+  const soltar = e => {
+    if (!est || e.pointerId !== est.id) return;
+    const { row, h } = est, dx = e.type === "pointercancel" ? 0 : est.dx; est = null;
+    if (!h) return;
+    row.classList.remove("desliza"); quitar(row);
+    if (Math.abs(dx) >= 80){ tocoDeslizar = Date.now(); if (navigator.vibrate) navigator.vibrate(12); accionDeslizar(row, dx > 0 ? "hecho" : "manana"); }
+    else { tocoDeslizar = Date.now(); row.classList.add("suelta"); row.style.transform = ""; row.style.opacity = ""; setTimeout(() => row.classList.remove("suelta"), 260); }
+  };
+  L.addEventListener("pointerup", soltar); L.addEventListener("pointercancel", soltar);
+  // un gesto de tarjeta no cambia de pestaña
+  L.addEventListener("touchend", e => { if (lado){ e.stopPropagation(); lado = false; } });
+  L.addEventListener("touchcancel", () => { lado = false; });
+  L.addEventListener("click", e => { if (Date.now() - tocoDeslizar < 450){ e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+let tocoDeslizar = 0;
+function accionDeslizar(row, tipo){
+  const esP = !!row.dataset.pend, manana = sumaDias(hoy, 1);
+  const sale = () => { row.style.transform = tipo === "hecho" ? "translateX(110%)" : "translateX(-110%)"; row.style.opacity = "0"; row.classList.add("suelta"); };
+  if (!esP){
+    const id = row.dataset.tarea, x = conCola(TAR || []).find(t => t.id === id); if (!x) return;
+    sale();
+    if (tipo === "hecho"){
+      setTimeout(() => { cambiarTarea(id, "hecha"); pintarTareas(true); }, 200);
+      aviso("Hecha", () => { cambiarTarea(id, "pendiente"); pintarTareas(true); }, 5000);
+    } else {
+      if (x.fecha === manana){ row.style.transform = ""; row.style.opacity = ""; return aviso("Ya estaba para mañana."); }
+      const viejo = x.fecha || "";
+      setTimeout(() => ponerFecha(id, manana), 200);
+      aviso("Pasó a mañana", () => ponerFecha(id, viejo), 5000);
+    }
+    return;
+  }
+  const p = pendientesAG().find(q => String(q.n) === row.dataset.pend); if (!p) return;
+  if (tipo === "hecho"){
+    sale(); setTimeout(() => { row.style.display = "none"; }, 220);
+    let deshecho = false;
+    const t = setTimeout(() => { if (!deshecho) mandarPend(true, p); }, 5000);   // se manda al pasar los 5 s, para poder deshacer
+    aviso("Hecho", () => { deshecho = true; clearTimeout(t); pintarTareas(true); }, 5000);
+  } else {
+    if (p.fecha === manana){ row.style.transform = ""; row.style.opacity = ""; return aviso("Ya estaba para mañana."); }
+    const viejo = p.fecha || "";
+    sale(); mandarPend(false, p, manana);
+    aviso("Pasó a mañana", () => { const act = pendientesAG().find(q => String(q.n) === String(p.n)) || p; mandarPend(false, act, viejo); }, 5000);
+  }
+}
+
+/* Contador: Semanal / Mensual / Anual / Historial. Cuenta lo del server (hechas_historial, guardado en el teléfono) y lo hecho aquí, sin repetir por clave. */
+const LSHI = "jlp-hechas-hist", LSMODO = "jlp-tar-periodo", MODOS = ["Semanal", "Mensual", "Anual", "Historial"];
+let HECHAS_H = lsLeer(LSHI, []), histMes = null, histSel = "", histT = 0, modoPer = Math.max(0, Math.min(3, +lsLeer(LSMODO, 0) || 0));
+function histItems(){
+  const lista = conCola(TAR || []), abiertas = new Set(lista.filter(x => x.estado !== "hecha").map(x => claveT(x.id))), mapa = new Map();
+  (Array.isArray(HECHAS_H) ? HECHAS_H : []).forEach(i => { if (i && i.clave && /^\d{4}-\d{2}-\d{2}$/.test(i.dia || "") && !abiertas.has(i.clave)) mapa.set(i.clave, i); });
+  lista.forEach(x => { if (x.estado === "hecha" && /^\d{4}-\d{2}-\d{2}/.test(x.hecha || ""))
+    mapa.set(claveT(x.id), { clave:claveT(x.id), dia:x.hecha.slice(0, 10), hora:x.hecha.slice(11, 16) || null, t:x.t, origen:"tarea" }); });
+  return [...mapa.values()];
+}
+function rangoPer(m, atras){
+  const h = new Date(hoy + "T12:00"), f = d => d.toLocaleDateString("sv-SE");
+  if (m === 0){ const ini = sumaDias(sumaDias(hoy, -((h.getDay() + 6) % 7)), -7 * atras); return [ini, sumaDias(ini, 6)]; }   // lunes a domingo
+  if (m === 1){ const d = new Date(h.getFullYear(), h.getMonth() - atras, 1, 12); return [f(d), f(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12))]; }
+  if (m === 2){ const y = h.getFullYear() - atras; return [y + "-01-01", y + "-12-31"]; }
+  return [sumaDias(hoy, -29 - 30 * atras), sumaDias(hoy, -30 * atras)];
+}
+function pintarContador(){
+  if (!$("tarNum")) return;
+  const items = histItems(), cuenta = r => items.filter(i => i.dia >= r[0] && i.dia <= r[1]).length;
+  const a = cuenta(rangoPer(modoPer, 0)), b = cuenta(rangoPer(modoPer, 1));
+  $("tarGenEt").textContent = MODOS[modoPer];
+  const txt = modoPer === 3 ? `${a} · 30 días` : `${a} · antes ${b}`, n = $("tarNum");
+  if (n.textContent !== txt){ n.textContent = txt; n.classList.remove("nuevo"); void n.offsetWidth; n.classList.add("nuevo"); }
+  const mx = Math.max(a, b, 1);
+  $("tarBarra").parentElement.style.setProperty("--p", a ? Math.max(3, a / mx * 100) : 0);
+}
+function histRefrescar(ya){
+  clearTimeout(histT);
+  histT = setTimeout(() => {
+    const c = cfg(); if (!c) return;
+    api(c, "hechas_historial", { desde:sumaDias(hoy, -399), hasta:hoy }).then(r => {
+      if (!r || !Array.isArray(r.items)) return;
+      HECHAS_H = r.items.filter(i => i && i.clave && /^\d{4}-\d{2}-\d{2}$/.test(i.dia || "")).map(i => ({ clave:String(i.clave), dia:i.dia, hora:i.hora || null, t:String(i.t || "").slice(0, 160), origen:i.origen || "" }));
+      lsPoner(LSHI, HECHAS_H); pintarContador(); if ($("hojaHist").classList.contains("on")) pintarHist();
+    }).catch(() => {});   // sin la herramienta nueva: el contador usa solo lo hecho aquí
+  }, ya ? 0 : 2500);
+}
+$("tarGen").onclick = () => { modoPer = (modoPer + 1) % 4; lsPoner(LSMODO, modoPer); pintarContador(); if (navigator.vibrate) navigator.vibrate(8); if (modoPer === 3) abrirHist(); };
+$("tarNum").addEventListener("click", () => { if (modoPer === 3) abrirHist(); });
+const ORIGEN_H = { tarea:"Tarea", whatsapp:"WhatsApp", condotec:"Condotec" };
+function abrirHist(){ histMes = histMes || hoy.slice(0, 7); histSel = histSel || hoy; pintarHist(); hoja($("hojaHist"), true); $("hojaHist").scrollTop = 0; histRefrescar(true); }
+function pintarHist(){
+  const items = histItems(), porDia = {}; items.forEach(i => (porDia[i.dia] = porDia[i.dia] || []).push(i));
+  const [y, mo] = histMes.split("-").map(Number), primero = new Date(y, mo - 1, 1, 12), dias = new Date(y, mo, 0).getDate();
+  $("hiMes").textContent = primero.toLocaleDateString("es-MX", { month:"long", year:"numeric" });
+  let h = "<i></i>".repeat((primero.getDay() + 6) % 7);
+  for (let d = 1; d <= dias; d++){
+    const dia = histMes + "-" + String(d).padStart(2, "0"), n = (porDia[dia] || []).length, a = n ? Math.min(78, 16 + n * 13) : 0;
+    h += `<button type="button" data-hi-dia="${dia}" aria-pressed="${dia === histSel}" class="${dia === hoy ? "hoy-d" : ""}" aria-label="${d}: ${n} hechas"` +
+      (n ? ` style="background:color-mix(in srgb,var(--c10) ${a}%,transparent);${a >= 45 ? "color:var(--c60)" : ""}"` : "") + `>${d}${n ? `<small>${n}</small>` : ""}</button>`;
+  }
+  $("hiGrid").innerHTML = h;
+  $("hiSub").textContent = items.filter(i => i.dia.startsWith(histMes)).length + " hechas este mes";
+  const del = (porDia[histSel] || []).slice().sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
+  $("hiDia").innerHTML = histSel ? `<h3>${esc(new Date(histSel + "T12:00").toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long" }))}</h3>` +
+    (del.length ? del.map(i => `<div><em>${esc(i.hora || "sin hora")}</em><span>${esc(i.t)}</span><small>${esc(ORIGEN_H[i.origen] || i.origen)}</small></div>`).join("") : '<p class="nota">Nada hecho ese día.</p>') : "";
+}
+$("hiGrid").addEventListener("click", e => { const b = e.target.closest("[data-hi-dia]"); if (!b) return; histSel = b.dataset.hiDia; pintarHist(); });
+const moverMesHist = n => { const d = new Date(histMes + "-01T12:00"); d.setMonth(d.getMonth() + n); histMes = d.toLocaleDateString("sv-SE").slice(0, 7); pintarHist(); };
+$("hiAnt").onclick = () => moverMesHist(-1); $("hiSig").onclick = () => moverMesHist(1);
 
 /* ---------- Tu día: Pendientes y Depas de Condotec (mismas cuentas que el panel de Fede, las hace el server) ---------- */
 const LSPANEL = "jlp-panel";
@@ -2414,6 +2705,7 @@ function ir(tab, push){
   pintar();
   if (tab === "cam"){ camVer(); if (typeof vigCargar === "function") vigCargar(); }
   if (tab === "grabar" && typeof gbCargar === "function") gbCargar();
+  if (tab === "pendientes" && typeof histRefrescar === "function") histRefrescar(true);
   document.querySelectorAll("nav [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.ir === tab));
   moverPastilla();
   const ob = ordenBarra(), v = vista(tab), dir = Math.sign(ob.indexOf(tab) - ob.indexOf(anterior)) || 1;
