@@ -13,7 +13,9 @@ function claveGuardada(k) {
   if (!c && k && k.length >= 16) { p.setProperty('CLAVE', k); c = k; }
   return c || '';
 }
-const HOJAS = ['1L90iaeKk-U3Y7siZ4h7pFOfguUrEbK4IVvqk1YEuFFM', '1Wj1YoOCuqjQB-4rtikdTKAhFRCSRloNsWJeLMez4vic', '1Slfw8A9kXoBCsWPFIQyA6bi7XKKoURifbZcyqGzf_x0'];
+const HOJAS = ['1L90iaeKk-U3Y7siZ4h7pFOfguUrEbK4IVvqk1YEuFFM', '1Wj1YoOCuqjQB-4rtikdTKAhFRCSRloNsWJeLMez4vic', '1Slfw8A9kXoBCsWPFIQyA6bi7XKKoURifbZcyqGzf_x0', '1EA-2K38NIMcdkfYuyxq8aectlJICVg70M7UUe7NjTP4'];
+// Hojas que solo se leen (CONDOTEC, pestaña SALIDAS DIC 26): cualquier acción distinta de get_values se rechaza.
+const SOLO_LECTURA = ['1EA-2K38NIMcdkfYuyxq8aectlJICVg70M7UUe7NjTP4'];
 
 function doPost(e) {
   let out;
@@ -21,8 +23,29 @@ function doPost(e) {
     const req = JSON.parse(e.postData.contents);
     if (!igual(String(req.k || ''), claveGuardada(String(req.k || '')))) throw new Error('Clave incorrecta');
     const x = req.input || {};
-    if (req.tool !== 'eventos' && req.tool !== 'evento' && HOJAS.indexOf(x.spreadsheetId) < 0) throw new Error('Hoja no permitida');
-    out = { result: correr(req.tool, x) };
+    if (req.tool !== 'eventos' && req.tool !== 'evento' && req.tool !== 'geocodificar' && req.tool !== 'tareas_reparar' && req.tool !== 'pausa_tareas' && HOJAS.indexOf(x.spreadsheetId) < 0) throw new Error('Hoja no permitida');
+    if (SOLO_LECTURA.indexOf(x.spreadsheetId) >= 0 && req.tool !== 'get_values') throw new Error('Hoja de solo lectura');
+    // PAUSA temporal (7 dic 2026): la cola vieja trae filas desfasadas; Tareas se repara desde la base del server.
+    const tocaTareas = /^'?Tareas/.test(String(x.range || '')) || (x.requests || []).some(function (q) { return q.deleteDimension && q.deleteDimension.range.sheetId === 3; });
+    if (req.tool === 'tareas_reparar') {
+      // Copia completa de Tareas desde la base del server (la verdad) y quita la pausa. x.values = toda la pestaña con encabezado.
+      const sh = SpreadsheetApp.openById(HOJAS[0]).getSheetByName('Tareas');
+      const ancho = Math.max.apply(null, x.values.map(function (f) { return f.length; }));
+      const m = x.values.map(function (f) { const g = f.slice(); while (g.length < ancho) g.push(''); return g; });
+      sh.getRange(1, 1, sh.getMaxRows(), Math.max(ancho, sh.getLastColumn())).clearContent();
+      if (sh.getMaxRows() < m.length) sh.insertRowsAfter(sh.getMaxRows(), m.length - sh.getMaxRows());
+      sh.getRange(1, 1, m.length, ancho).setValues(m);
+      SpreadsheetApp.flush();
+      PropertiesService.getScriptProperties().setProperty('PAUSA_TAREAS', '');
+      out = { result: { filas: m.length, pausa: false } };
+    } else if (req.tool === 'pausa_tareas') {
+      PropertiesService.getScriptProperties().setProperty('PAUSA_TAREAS', x.on ? '1' : '');
+      out = { result: { pausa: !!x.on } };
+    } else {
+      const pausa = PropertiesService.getScriptProperties().getProperty('PAUSA_TAREAS') === '1';
+      if (pausa && tocaTareas && x.spreadsheetId === HOJAS[0]) throw new Error('Tareas en pausa');
+      out = { result: correr(req.tool, x) };
+    }
   } catch (err) {
     out = { error: String((err && err.message) || err) };
   }
@@ -43,6 +66,7 @@ function igual(a, b) {
 function correr(tool, x) {
   if (tool === 'eventos') return eventos(x);
   if (tool === 'evento') return evento(x);
+  if (tool === 'geocodificar') return geocodificar(x);
   const ss = SpreadsheetApp.openById(x.spreadsheetId);
   if (tool === 'get_values') return { values: leer(rango(ss, x.range)) };
   const lock = LockService.getScriptLock();
@@ -109,11 +133,13 @@ function escribir(r, values) {
   if (!conNull) {
     const m = values.map(function (f) { const g = f.slice(); while (g.length < ancho) g.push(''); return g.slice(0, ancho); });
     r.offset(0, 0, m.length, ancho).setValues(m);
+    SpreadsheetApp.flush(); // si Sheets rechaza algo (p. ej. validación), el error sale aquí, dentro del try, y no atora la cola
     return;
   }
   values.forEach(function (f, i) {
     f.forEach(function (c, j) { if (c !== null) r.getCell(i + 1, j + 1).setValue(c); });
   });
+  SpreadsheetApp.flush();
 }
 
 // Solo lectura: eventos de todos tus calendarios entre x.desde y x.hasta (AAAA-MM-DD), en hora de Monterrey.
@@ -129,6 +155,16 @@ function eventos(x) {
     });
   });
   return { eventos: out };
+}
+
+// Dirección → coordenadas (Fede por teléfono). x = { dir }. Devuelve { lat, lon, formatted } del primer resultado o { error }.
+function geocodificar(x) {
+  const dir = String((x && x.dir) || '').trim();
+  if (!dir) return { error: 'Falta dir' };
+  const r = Maps.newGeocoder().setRegion('mx').geocode(dir);
+  if (!r || r.status !== 'OK' || !r.results || !r.results.length) return { error: 'Sin resultados' };
+  const p = r.results[0];
+  return { lat: p.geometry.location.lat, lon: p.geometry.location.lng, formatted: p.formatted_address };
 }
 
 // Cambiar o borrar un evento desde JLP. x = { accion:'editar'|'borrar', cid, id, dia0 (AAAA-MM-DD donde está hoy), t, l, d, todo, fecha, ini, fin (HH:MM) }.

@@ -2547,7 +2547,7 @@ document.querySelectorAll(".fecha-hoy").forEach(el => el.textContent = $("fecha"
    Depas: A Depa · B Estado · C Inquilino · D Renta · E Día de pago · F Entrada · G Salida · H Corredor · I Necesidades · J Notas
    Pendientes: A # · B Prioridad · C Pendiente · D Depas · E Fecha límite · … · I Estado · J Notas
    Colores fijos: entrada verde, salida roja, pendiente azul, pago amarillo. Cada evento lleva solo el nombre del depa; al tocarlo, sus detalles. */
-var CONDOTEC = "1Slfw8A9kXoBCsWPFIQyA6bi7XKKoURifbZcyqGzf_x0", LSCC = "jlp-condo-cal";
+var CONDOTEC = "1Slfw8A9kXoBCsWPFIQyA6bi7XKKoURifbZcyqGzf_x0", CONDOTEC_SALIDAS = "1EA-2K38NIMcdkfYuyxq8aectlJICVg70M7UUe7NjTP4", LSCC = "jlp-condo-cal";
 function colocarCC(){ // el calendario va abajo de la lista de depas de Atención (si no hay, abajo del edificio)
   const pc = document.getElementById("panelCuerpo"), lista = pc.querySelector(".renglones:has(> .renglon.at)") || pc.querySelector(".edificio");
   if (lista && window.CC_CAJA) lista.after(CC_CAJA);
@@ -2569,6 +2569,36 @@ function leerCC(depas, pend){ // Día de pago puede traer texto: "1 (el contrato
   const pends = pend.slice(1).filter(r => r[2] && fechaCC(r[4]) && !/hecho|cancel/i.test(sinApostrofo(r[8])))
     .map(r => ({ n:sinApostrofo(r[0]), prio:sinApostrofo(r[1]), texto:sinApostrofo(r[2]), depas:sinApostrofo(r[3]), fecha:fechaCC(r[4]), estado:sinApostrofo(r[8]), notas:sinApostrofo(r[9]) }));
   return { unis, pends };
+}
+// Hoja CONDOTEC, pestaña SALIDAS DIC 26 (solo lectura): su fecha de salida y su estado (libre/rentado) mandan sobre Depas.
+// Fila 1 título, fila 2 encabezados, A Unidad, C Inquilino, G "Sale / libre desde", H ¿Renueva?. Si algo no se entiende, se deja lo de Depas.
+const MES_ES = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 };
+function fechaES(v){
+  const t = sinApostrofo(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  let m = t.match(/^([a-z]{3,})\.?\s+(\d{1,2})\s*(?:,|de)?\s*(\d{4})$/), mes, dia, anio;
+  if (m){ mes = MES_ES[m[1].slice(0, 3)]; dia = +m[2]; anio = +m[3]; }
+  else if ((m = t.match(/^(\d{1,2})\s*(?:de)?\s*([a-z]{3,})\.?\s*(?:de)?\s*(\d{4})$/))){ dia = +m[1]; mes = MES_ES[m[2].slice(0, 3)]; anio = +m[3]; }
+  if (m) return mes ? `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}` : "";
+  return fechaCC(v);
+}
+function unidadSalidas(v){
+  const t = sinApostrofo(v).toLowerCase(); let m;
+  if ((m = t.match(/^(loft|depa|depto|departamento)\.?\s*0*(\d{1,4})\b/))) return (m[1] === "loft" ? "Loft " : "Depa ") + (+m[2]);
+  return (m = t.match(/^(\d{4})$/)) ? "Depa " + m[1] : "";
+}
+function aplicarSalidas(cc, vals){
+  const por = {};
+  (vals || []).slice(2).forEach(r => { const u = unidadSalidas(r[0]); if (u) (por[u] = por[u] || []).push(r); });
+  if (!Object.keys(por).length) return cc; // vacía o ilegible: se queda como estaba
+  cc.unis.forEach(u => {
+    const filas = por[unidadSalidas(u.depa)]; if (!filas) return;
+    const nom = u.inq.toLowerCase(), r = filas.find(f => nom && sinApostrofo(f[2]).toLowerCase() === nom) || filas[0];
+    const libre = /^libre/i.test(sinApostrofo(r[7])) || !sinApostrofo(r[2]) || /^libre$/i.test(sinApostrofo(r[2]));
+    if (libre){ u.estado = "Disponible"; u.salida = ""; return; }
+    u.estado = "Rentado";
+    const f = fechaES(r[6]); if (f || !sinApostrofo(r[6])) u.salida = f;
+  });
+  return cc;
 }
 const cortoDepa = s => { s = String(s || "").trim(); const m = s.match(/^(Loft\s*\d+|\d{3,4})/i); return m ? m[1] + (s.length > m[1].length + 1 ? "…" : "") : s ? s.slice(0, 9) : "General"; };
 // Eventos de un día. El pago es cada mes, el día de pago (o el día en que entró), mientras dure el contrato.
@@ -2633,8 +2663,9 @@ function abrirCC(d, i){
   hoja($("hojaCC"), true);
 }
 function cargarSalidas(c){ // (mismo nombre de antes: lo llaman las pestañas al refrescar)
-  return Promise.all([apiT(c, "get_values", { spreadsheetId:CONDOTEC, range:"Depas!A:K" }), apiT(c, "get_values", { spreadsheetId:CONDOTEC, range:"Pendientes!A:J" })])
-    .then(([d, p]) => { const nuevo = leerCC(d.values || [], p.values || []); if (JSON.stringify(nuevo) !== JSON.stringify(CC)){ CC = nuevo; lsPoner(LSCC, CC); pintarCC(); } })
+  const salidas = apiT(c, "get_values", { spreadsheetId:CONDOTEC_SALIDAS, range:"'SALIDAS DIC 26'!A1:J" }).then(r => r.values || []).catch(() => []); // si falla, se queda como antes
+  return Promise.all([apiT(c, "get_values", { spreadsheetId:CONDOTEC, range:"Depas!A:K" }), apiT(c, "get_values", { spreadsheetId:CONDOTEC, range:"Pendientes!A:J" }), salidas])
+    .then(([d, p, sv]) => { const nuevo = aplicarSalidas(leerCC(d.values || [], p.values || []), sv); if (JSON.stringify(nuevo) !== JSON.stringify(CC)){ CC = nuevo; lsPoner(LSCC, CC); pintarCC(); } })
     .catch(() => { if (!CC) $("ccNota").textContent = "No pude cargar el calendario. Revisa tu conexión."; });
 }
 $("ccDias").addEventListener("click", e => {
